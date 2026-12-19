@@ -1,0 +1,312 @@
+{
+  "run": "https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50547870796",
+  "kit": "8.7.0-experimental-20261218140548",
+  "notes": "Original wires checked against receipts. Rebuilt IDs are computed locally for unsigned messages. keyOrder maps each rebuilt index to its original position. sameInstructions compares program, ordered addresses, roles and payloads. No signing, submission or execution of rebuilt transactions.",
+  "cases": [
+    {
+      "slot": 920058,
+      "label": "Ed25519 baseline",
+      "id": "9b90fdef25a5a64b34945a30f7fc1f6fd73ddb72777378189e5ecb0549933966",
+      "rebuiltId": "9c7126c7e34084db7d1b8fd38bc40482c5fdb606a861a7e0717a4eb77fb6368b",
+      "sameBytes": false,
+      "sameInstructions": true,
+      "sameId": false,
+      "samePayer": true,
+      "sameLifetime": true,
+      "sameConfig": true,
+      "keyOrder": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6,
+        4,
+        7
+      ],
+      "changedFields": [
+        "instructionHeaders",
+        "instructionPayloads",
+        "staticAccounts"
+      ]
+    },
+    {
+      "slot": 920075,
+      "label": "ML-DSA-44 baseline",
+      "id": "c38638b0e182fd9ed24a58f2f700049e5e61210b63a2c3153e7f9dfcb606c647",
+      "rebuiltId": "6d10e95c9dcc7fa9ea51905466dca1db519e40833679e42d20b395f0f94e39c9",
+      "sameBytes": false,
+      "sameInstructions": true,
+      "sameId": false,
+      "samePayer": true,
+      "sameLifetime": true,
+      "sameConfig": true,
+      "keyOrder": [
+        0,
+        3,
+        1,
+        2,
+        5,
+        6,
+        4,
+        7
+      ],
+      "changedFields": [
+        "instructionHeaders",
+        "instructionPayloads",
+        "staticAccounts"
+      ]
+    },
+    {
+      "slot": 936020,
+      "label": "Ed25519 floating",
+      "id": "a89930f4272a97dd45aed60e8a915b6f9ebb192f78cfbed39c34dcb4761acc50",
+      "rebuiltId": "bf8d071229ae9bf2d8f74e4357eaac583abb5c684899d27c3f3ca004ab472095",
+      "sameBytes": false,
+      "sameInstructions": true,
+      "sameId": false,
+      "samePayer": true,
+      "sameLifetime": true,
+      "sameConfig": true,
+      "keyOrder": [
+        0,
+        2,
+        3,
+        1,
+        5,
+        6,
+        4,
+        7
+      ],
+      "changedFields": [
+        "instructionHeaders",
+        "instructionPayloads",
+        "staticAccounts"
+      ]
+    },
+    {
+      "slot": 936025,
+      "label": "Ed25519 locked10",
+      "id": "73a876fcddaf028f7b5dca52220d584aa22f649f7ac447ebcc53db6686021b03",
+      "rebuiltId": "2b51cb6f8f9640210e618980f7e63afc72da596bdabe3e36776a29073a673d53",
+      "sameBytes": false,
+      "sameInstructions": true,
+      "sameId": false,
+      "samePayer": true,
+      "sameLifetime": true,
+      "sameConfig": true,
+      "keyOrder": [
+        0,
+        2,
+        3,
+        1,
+        5,
+        6,
+        4,
+        7
+      ],
+      "changedFields": [
+        "instructionHeaders",
+        "instructionPayloads",
+        "staticAccounts"
+      ]
+    },
+    {
+      "slot": 936035,
+      "label": "Ed25519 locked50",
+      "id": "653da4e325c1b6b488a03bfcf6fed91c57b5a9bc50937fc8f28adf3effe8b2ea",
+      "rebuiltId": "6edc8582f74b560d8c9484c67e44b7b9d2fc654aff9c1c82ec9adfb20522255b",
+      "sameBytes": false,
+      "sameInstructions": true,
+      "sameId": false,
+      "samePayer": true,
+      "sameLifetime": true,
+      "sameConfig": true,
+      "keyOrder": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6,
+        4,
+        7
+      ],
+      "changedFields": [
+        "instructionHeaders",
+        "instructionPayloads",
+        "staticAccounts"
+      ]
+    },
+    {
+      "slot": 936045,
+      "label": "ML-DSA-44 floating",
+      "id": "b941783856d12bb6937d8347c7b55e5dbe3678a17bd139b5511a5bac21509128",
+      "rebuiltId": "21bfb65c293b1f595c821f3595d9c44ae9961c75d3699370872ce80f46e80122",
+      "sameBytes": false,
+      "sameInstructions": true,
+      "sameId": false,
+      "samePayer": true,
+      "sameLifetime": true,
+      "sameConfig": true,
+      "keyOrder": [
+        0,
+        3,
+        2,
+        1,
+        5,
+        6,
+        4,
+        7
+      ],
+      "changedFields": [
+        "instructionHeaders",
+        "instructionPayloads",
+        "staticAccounts"
+      ]
+    },
+    {
+      "slot": 936049,
+      "label": "ML-DSA-44 locked10",
+      "id": "d79a424cdb9cf0adbbab9de1f9d2aaa162550f949af16c8e535d334fd1901ead",
+      "rebuiltId": "37f2e5daf485cea9d2483a2125d9fcd9258fa77f39642b288d8c3df17adb436b",
+      "sameBytes": false,
+      "sameInstructions": true,
+      "sameId": false,
+      "samePayer": true,
+      "sameLifetime": true,
+      "sameConfig": true,
+      "keyOrder": [
+        0,
+        3,
+        1,
+        2,
+        5,
+        6,
+        4,
+        7
+      ],
+      "changedFields": [
+        "instructionHeaders",
+        "instructionPayloads",
+        "staticAccounts"
+      ]
+    },
+    {
+      "slot": 936053,
+      "label": "ML-DSA-44 locked50",
+      "id": "3515b3498e3deca7ec196df711ad3777d8ce0357704780aabf2a5e064775ed9d",
+      "rebuiltId": "2d78c30f84d1000efb2916d928df6dccd1c283ad9099c2a1ceceb08587fa112d",
+      "sameBytes": false,
+      "sameInstructions": true,
+      "sameId": false,
+      "samePayer": true,
+      "sameLifetime": true,
+      "sameConfig": true,
+      "keyOrder": [
+        0,
+        3,
+        2,
+        1,
+        5,
+        6,
+        4,
+        7
+      ],
+      "changedFields": [
+        "instructionHeaders",
+        "instructionPayloads",
+        "staticAccounts"
+      ]
+    },
+    {
+      "slot": 947683,
+      "label": "Ed25519",
+      "id": "92cf72ff9233478aa9960f8625f06896def74a3065a7d8aa45eb638ad0cdb1a3",
+      "rebuiltId": "92cf72ff9233478aa9960f8625f06896def74a3065a7d8aa45eb638ad0cdb1a3",
+      "sameBytes": true,
+      "sameInstructions": true,
+      "sameId": true,
+      "samePayer": true,
+      "sameLifetime": true,
+      "sameConfig": true,
+      "keyOrder": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "changedFields": [
+        "instructionPayloads"
+      ]
+    },
+    {
+      "slot": 947687,
+      "label": "ML-DSA-44",
+      "id": "b9acd97a7309aada7399fd6c0c99365c5892b808ff7b9b9d602c7923588aa369",
+      "rebuiltId": "b9acd97a7309aada7399fd6c0c99365c5892b808ff7b9b9d602c7923588aa369",
+      "sameBytes": true,
+      "sameInstructions": true,
+      "sameId": true,
+      "samePayer": true,
+      "sameLifetime": true,
+      "sameConfig": true,
+      "keyOrder": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "changedFields": [
+        "instructionPayloads"
+      ]
+    },
+    {
+      "slot": 947691,
+      "label": "harvest",
+      "id": "10fa8c2ce30c8c687fdfb359c035a2686a7188bf2823406f7e78e73c80bfdb12",
+      "rebuiltId": "19683d7a1baff22c497f34f248ae38c7842d33178f5016547c74be0735be44dd",
+      "sameBytes": false,
+      "sameInstructions": true,
+      "sameId": false,
+      "samePayer": true,
+      "sameLifetime": true,
+      "sameConfig": true,
+      "keyOrder": [
+        0,
+        3,
+        1,
+        2,
+        4
+      ],
+      "changedFields": [
+        "instructionPayloads",
+        "staticAccounts"
+      ]
+    },
+    {
+      "slot": 947700,
+      "label": "withdraw",
+      "id": "02b003cdb1d6a4b3bab5cb53476322d6c03c5325fe8689fced75c67e4ee43974",
+      "rebuiltId": "48f99853dc81c763887ef898ce153a0392e816f1078f57b06ef85cee6fdbbdb8",
+      "sameBytes": false,
+      "sameInstructions": true,
+      "sameId": false,
+      "samePayer": true,
+      "sameLifetime": true,
+      "sameConfig": true,
+      "keyOrder": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "changedFields": [
+        "instructionPayloads",
+        "staticAccounts"
+      ]
+    }
+  ]
+}
