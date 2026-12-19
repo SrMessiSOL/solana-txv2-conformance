@@ -1,0 +1,49 @@
+name: Transfer fee controls
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['controls.mjs', '.github/workflows/controls.yml']
+permissions:
+  contents: read
+concurrency: controls-boundary
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts --no-audit --no-fund --no-save @solana/web3.js@1.98.4 @solana/spl-token@0.4.14
+      - name: Compare on Edgenet or use isolated Agave if simulation is unavailable
+        run: |
+          node controls.mjs
+          if grep -q '"event":"probeError"' evidence.jsonl; then
+            curl -fsSL https://api.github.com/repos/anza-xyz/agave/releases/latest > release.json
+            asset=agave-release-x86_64-unknown-linux-gnu.tar.bz2
+            jq -r '.tag_name' release.json
+            url=$(jq -er --arg a "$asset" '.assets[]|select(.name==$a)|.browser_download_url' release.json)
+            hash=$(jq -er --arg a "$asset" '.assets[]|select(.name==$a)|.digest|split(":")[1]' release.json)
+            curl -fsSL "$url" -o agave.tar.bz2
+            echo "$hash  agave.tar.bz2" | sha256sum -c -
+            tar -xjf agave.tar.bz2
+            bin=$(find . -name solana-test-validator -type f | head -1)
+            "$bin" --bind-address 127.0.0.1 --quiet >validator.log 2>&1 &
+            pid=$!
+            trap 'kill "$pid" || true' EXIT
+            for i in {1..60}; do
+              curl -fs http://127.0.0.1:8899/health | grep -q ok && break
+              sleep 1
+            done
+            node controls.mjs local
+          fi
+          test "$(grep -c '"event":"audit"' evidence.jsonl)" -ge 8
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: controls
+          path: evidence.jsonl
