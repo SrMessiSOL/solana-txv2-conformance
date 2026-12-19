@@ -1,0 +1,748 @@
+{
+  "run": "https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50546452106",
+  "versions": {
+    "@solana/kit": "8.7.0",
+    "@solana/web3.js": "3.2.1",
+    "solders": "0.29.0",
+    "rust": "compare v0.1.0 (/home/runner/work/solana-txv2-conformance/solana-txv2-conformance/sdk)\n├── hex v0.4.3\n├── serde_json v1.0.157\n├── solana-transaction v6.0.0\n└── wincode v0.6.3\n    [build-dependencies]\n"
+  },
+  "notes": "file = finalized slot. ix checks Token-2022 program ID and instruction data only. On decode errors ix is false because the check was unreachable. exact is present only if encoding completed. SDK entry points are generic transaction decoders, without experimental adapters.",
+  "rows": [
+    {
+      "version": 2,
+      "label": "Ed25519",
+      "sha256": "2be43e6ba7ef6a4e2c92cd03c1cc83583ee1d97f544e73f9a06ed2051216c9f3",
+      "size": 293,
+      "data": "0ce80300000000000000",
+      "file": "947683",
+      "sdk": "solders",
+      "stage": "decode",
+      "error": "Custom error: invalid transaction discriminator",
+      "ix": false
+    },
+    {
+      "version": 2,
+      "label": "ML-DSA-44",
+      "sha256": "127e1d48fd4ba0053584b01221c789f81492aca44e1d00634b83885e34a900b7",
+      "size": 3962,
+      "data": "0c085200000000000000",
+      "file": "947687",
+      "sdk": "solders",
+      "stage": "decode",
+      "error": "Custom error: invalid transaction discriminator",
+      "ix": false
+    },
+    {
+      "version": 2,
+      "label": "harvest",
+      "sha256": "873640066fabcc41f3a813fc254b44968fd1d26c8864c7aaf44123b93ee2de00",
+      "size": 284,
+      "data": "1a04",
+      "file": "947691",
+      "sdk": "solders",
+      "stage": "decode",
+      "error": "Custom error: invalid transaction discriminator",
+      "ix": false
+    },
+    {
+      "version": 2,
+      "label": "withdraw",
+      "sha256": "f1a9a6b690f0669ddac6d1dcb65a1e8c9430a281688e4bd79e6998ab7c5ab05c",
+      "size": 252,
+      "data": "1a02",
+      "file": "947700",
+      "sdk": "solders",
+      "stage": "decode",
+      "error": "Custom error: invalid transaction discriminator",
+      "ix": false
+    },
+    {
+      "version": "legacy",
+      "label": "Ed25519",
+      "sha256": "cb309dd2fa2af23cdb97380d5dbce7941e0d0e2593b22a6fb43354e6da52ae3c",
+      "size": 279,
+      "data": "0ce80300000000000000",
+      "file": "950267",
+      "sdk": "solders",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0ce80300000000000000"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": "legacy",
+      "label": "Ed25519-B",
+      "sha256": "bbdc13f525cde8b9da6fea8fe66dddd3d5a452b2ce3c6723fca87ac1910fbddc",
+      "size": 279,
+      "data": "0c085200000000000000",
+      "file": "950270",
+      "sdk": "solders",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0c085200000000000000"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": "legacy",
+      "label": "harvest",
+      "sha256": "1b045a7d2632c672635d6382e285a3211c3b982cd3cf6fc1d280385a3dfc1921",
+      "size": 270,
+      "data": "1a04",
+      "file": "950278",
+      "sdk": "solders",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a04"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": "legacy",
+      "label": "withdraw",
+      "sha256": "abd23709d418d3bf3ad4e6b62b9f72f1d1a5d4b802930913d4408af0c5956f30",
+      "size": 238,
+      "data": "1a02",
+      "file": "950285",
+      "sdk": "solders",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a02"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": 0,
+      "label": "Ed25519",
+      "sha256": "b9740bdb55ff02356e88b6b46f1182eeccb897206042fa4c39e92ea6d23ddb9e",
+      "size": 281,
+      "data": "0ce80300000000000000",
+      "file": "950326",
+      "sdk": "solders",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0ce80300000000000000"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": 0,
+      "label": "Ed25519-B",
+      "sha256": "9b047f2dddd29ca8dd81c55980c95b37cfed4ed0cf66588626035ea759c92651",
+      "size": 281,
+      "data": "0c085200000000000000",
+      "file": "950334",
+      "sdk": "solders",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0c085200000000000000"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": 0,
+      "label": "harvest",
+      "sha256": "a9a17f3486c71f5a1cd5983822dc9f12b3b077252d9cd2fcec7ff5aec17fb3ec",
+      "size": 272,
+      "data": "1a04",
+      "file": "950342",
+      "sdk": "solders",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a04"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": 0,
+      "label": "withdraw",
+      "sha256": "e7932d1eb42cf533064cba8251bdef4dcc0e686d859a4b72dd6c6e4a454d353d",
+      "size": 240,
+      "data": "1a02",
+      "file": "950350",
+      "sdk": "solders",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a02"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": 2,
+      "label": "Ed25519",
+      "sha256": "2be43e6ba7ef6a4e2c92cd03c1cc83583ee1d97f544e73f9a06ed2051216c9f3",
+      "size": 293,
+      "data": "0ce80300000000000000",
+      "file": "947683",
+      "sdk": "web3",
+      "stage": "decode",
+      "error": "Error: Invalid transaction discriminator 130",
+      "ix": false
+    },
+    {
+      "version": 2,
+      "label": "Ed25519",
+      "sha256": "2be43e6ba7ef6a4e2c92cd03c1cc83583ee1d97f544e73f9a06ed2051216c9f3",
+      "size": 293,
+      "data": "0ce80300000000000000",
+      "file": "947683",
+      "sdk": "kit",
+      "stage": "decode",
+      "error": "SolanaError: This version of Kit does not support decoding transactions with version 2. The current max supported version is 1.",
+      "ix": false
+    },
+    {
+      "version": 2,
+      "label": "ML-DSA-44",
+      "sha256": "127e1d48fd4ba0053584b01221c789f81492aca44e1d00634b83885e34a900b7",
+      "size": 3962,
+      "data": "0c085200000000000000",
+      "file": "947687",
+      "sdk": "web3",
+      "stage": "decode",
+      "error": "Error: Invalid transaction discriminator 130",
+      "ix": false
+    },
+    {
+      "version": 2,
+      "label": "ML-DSA-44",
+      "sha256": "127e1d48fd4ba0053584b01221c789f81492aca44e1d00634b83885e34a900b7",
+      "size": 3962,
+      "data": "0c085200000000000000",
+      "file": "947687",
+      "sdk": "kit",
+      "stage": "decode",
+      "error": "SolanaError: This version of Kit does not support decoding transactions with version 2. The current max supported version is 1.",
+      "ix": false
+    },
+    {
+      "version": 2,
+      "label": "harvest",
+      "sha256": "873640066fabcc41f3a813fc254b44968fd1d26c8864c7aaf44123b93ee2de00",
+      "size": 284,
+      "data": "1a04",
+      "file": "947691",
+      "sdk": "web3",
+      "stage": "decode",
+      "error": "Error: Invalid transaction discriminator 130",
+      "ix": false
+    },
+    {
+      "version": 2,
+      "label": "harvest",
+      "sha256": "873640066fabcc41f3a813fc254b44968fd1d26c8864c7aaf44123b93ee2de00",
+      "size": 284,
+      "data": "1a04",
+      "file": "947691",
+      "sdk": "kit",
+      "stage": "decode",
+      "error": "SolanaError: This version of Kit does not support decoding transactions with version 2. The current max supported version is 1.",
+      "ix": false
+    },
+    {
+      "version": 2,
+      "label": "withdraw",
+      "sha256": "f1a9a6b690f0669ddac6d1dcb65a1e8c9430a281688e4bd79e6998ab7c5ab05c",
+      "size": 252,
+      "data": "1a02",
+      "file": "947700",
+      "sdk": "web3",
+      "stage": "decode",
+      "error": "Error: Invalid transaction discriminator 130",
+      "ix": false
+    },
+    {
+      "version": 2,
+      "label": "withdraw",
+      "sha256": "f1a9a6b690f0669ddac6d1dcb65a1e8c9430a281688e4bd79e6998ab7c5ab05c",
+      "size": 252,
+      "data": "1a02",
+      "file": "947700",
+      "sdk": "kit",
+      "stage": "decode",
+      "error": "SolanaError: This version of Kit does not support decoding transactions with version 2. The current max supported version is 1.",
+      "ix": false
+    },
+    {
+      "version": "legacy",
+      "label": "Ed25519",
+      "sha256": "cb309dd2fa2af23cdb97380d5dbce7941e0d0e2593b22a6fb43354e6da52ae3c",
+      "size": 279,
+      "data": "0ce80300000000000000",
+      "file": "950267",
+      "sdk": "web3",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0ce80300000000000000"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": "legacy",
+      "label": "Ed25519",
+      "sha256": "cb309dd2fa2af23cdb97380d5dbce7941e0d0e2593b22a6fb43354e6da52ae3c",
+      "size": 279,
+      "data": "0ce80300000000000000",
+      "file": "950267",
+      "sdk": "kit",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0ce80300000000000000"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": "legacy",
+      "label": "Ed25519-B",
+      "sha256": "bbdc13f525cde8b9da6fea8fe66dddd3d5a452b2ce3c6723fca87ac1910fbddc",
+      "size": 279,
+      "data": "0c085200000000000000",
+      "file": "950270",
+      "sdk": "web3",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0c085200000000000000"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": "legacy",
+      "label": "Ed25519-B",
+      "sha256": "bbdc13f525cde8b9da6fea8fe66dddd3d5a452b2ce3c6723fca87ac1910fbddc",
+      "size": 279,
+      "data": "0c085200000000000000",
+      "file": "950270",
+      "sdk": "kit",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0c085200000000000000"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": "legacy",
+      "label": "harvest",
+      "sha256": "1b045a7d2632c672635d6382e285a3211c3b982cd3cf6fc1d280385a3dfc1921",
+      "size": 270,
+      "data": "1a04",
+      "file": "950278",
+      "sdk": "web3",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a04"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": "legacy",
+      "label": "harvest",
+      "sha256": "1b045a7d2632c672635d6382e285a3211c3b982cd3cf6fc1d280385a3dfc1921",
+      "size": 270,
+      "data": "1a04",
+      "file": "950278",
+      "sdk": "kit",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a04"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": "legacy",
+      "label": "withdraw",
+      "sha256": "abd23709d418d3bf3ad4e6b62b9f72f1d1a5d4b802930913d4408af0c5956f30",
+      "size": 238,
+      "data": "1a02",
+      "file": "950285",
+      "sdk": "web3",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a02"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": "legacy",
+      "label": "withdraw",
+      "sha256": "abd23709d418d3bf3ad4e6b62b9f72f1d1a5d4b802930913d4408af0c5956f30",
+      "size": 238,
+      "data": "1a02",
+      "file": "950285",
+      "sdk": "kit",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a02"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": 0,
+      "label": "Ed25519",
+      "sha256": "b9740bdb55ff02356e88b6b46f1182eeccb897206042fa4c39e92ea6d23ddb9e",
+      "size": 281,
+      "data": "0ce80300000000000000",
+      "file": "950326",
+      "sdk": "web3",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0ce80300000000000000"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": 0,
+      "label": "Ed25519",
+      "sha256": "b9740bdb55ff02356e88b6b46f1182eeccb897206042fa4c39e92ea6d23ddb9e",
+      "size": 281,
+      "data": "0ce80300000000000000",
+      "file": "950326",
+      "sdk": "kit",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0ce80300000000000000"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": 0,
+      "label": "Ed25519-B",
+      "sha256": "9b047f2dddd29ca8dd81c55980c95b37cfed4ed0cf66588626035ea759c92651",
+      "size": 281,
+      "data": "0c085200000000000000",
+      "file": "950334",
+      "sdk": "web3",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0c085200000000000000"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": 0,
+      "label": "Ed25519-B",
+      "sha256": "9b047f2dddd29ca8dd81c55980c95b37cfed4ed0cf66588626035ea759c92651",
+      "size": 281,
+      "data": "0c085200000000000000",
+      "file": "950334",
+      "sdk": "kit",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0c085200000000000000"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": 0,
+      "label": "harvest",
+      "sha256": "a9a17f3486c71f5a1cd5983822dc9f12b3b077252d9cd2fcec7ff5aec17fb3ec",
+      "size": 272,
+      "data": "1a04",
+      "file": "950342",
+      "sdk": "web3",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a04"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": 0,
+      "label": "harvest",
+      "sha256": "a9a17f3486c71f5a1cd5983822dc9f12b3b077252d9cd2fcec7ff5aec17fb3ec",
+      "size": 272,
+      "data": "1a04",
+      "file": "950342",
+      "sdk": "kit",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a04"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": 0,
+      "label": "withdraw",
+      "sha256": "e7932d1eb42cf533064cba8251bdef4dcc0e686d859a4b72dd6c6e4a454d353d",
+      "size": 240,
+      "data": "1a02",
+      "file": "950350",
+      "sdk": "web3",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a02"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": 0,
+      "label": "withdraw",
+      "sha256": "e7932d1eb42cf533064cba8251bdef4dcc0e686d859a4b72dd6c6e4a454d353d",
+      "size": 240,
+      "data": "1a02",
+      "file": "950350",
+      "sdk": "kit",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a02"
+        ]
+      ],
+      "exact": true,
+      "ix": true
+    },
+    {
+      "version": 2,
+      "label": "Ed25519",
+      "sha256": "2be43e6ba7ef6a4e2c92cd03c1cc83583ee1d97f544e73f9a06ed2051216c9f3",
+      "size": 293,
+      "data": "0ce80300000000000000",
+      "error": "Custom error: invalid transaction discriminator",
+      "file": "947683",
+      "sdk": "rust",
+      "stage": "decode",
+      "ix": false
+    },
+    {
+      "version": "legacy",
+      "label": "withdraw",
+      "sha256": "abd23709d418d3bf3ad4e6b62b9f72f1d1a5d4b802930913d4408af0c5956f30",
+      "size": 238,
+      "data": "1a02",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a02"
+        ]
+      ],
+      "exact": true,
+      "file": "950285",
+      "sdk": "rust",
+      "ix": true
+    },
+    {
+      "version": 0,
+      "label": "Ed25519",
+      "sha256": "b9740bdb55ff02356e88b6b46f1182eeccb897206042fa4c39e92ea6d23ddb9e",
+      "size": 281,
+      "data": "0ce80300000000000000",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0ce80300000000000000"
+        ]
+      ],
+      "exact": true,
+      "file": "950326",
+      "sdk": "rust",
+      "ix": true
+    },
+    {
+      "version": 2,
+      "label": "ML-DSA-44",
+      "sha256": "127e1d48fd4ba0053584b01221c789f81492aca44e1d00634b83885e34a900b7",
+      "size": 3962,
+      "data": "0c085200000000000000",
+      "error": "Custom error: invalid transaction discriminator",
+      "file": "947687",
+      "sdk": "rust",
+      "stage": "decode",
+      "ix": false
+    },
+    {
+      "version": 2,
+      "label": "harvest",
+      "sha256": "873640066fabcc41f3a813fc254b44968fd1d26c8864c7aaf44123b93ee2de00",
+      "size": 284,
+      "data": "1a04",
+      "error": "Custom error: invalid transaction discriminator",
+      "file": "947691",
+      "sdk": "rust",
+      "stage": "decode",
+      "ix": false
+    },
+    {
+      "version": 0,
+      "label": "withdraw",
+      "sha256": "e7932d1eb42cf533064cba8251bdef4dcc0e686d859a4b72dd6c6e4a454d353d",
+      "size": 240,
+      "data": "1a02",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a02"
+        ]
+      ],
+      "exact": true,
+      "file": "950350",
+      "sdk": "rust",
+      "ix": true
+    },
+    {
+      "version": 0,
+      "label": "Ed25519-B",
+      "sha256": "9b047f2dddd29ca8dd81c55980c95b37cfed4ed0cf66588626035ea759c92651",
+      "size": 281,
+      "data": "0c085200000000000000",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0c085200000000000000"
+        ]
+      ],
+      "exact": true,
+      "file": "950334",
+      "sdk": "rust",
+      "ix": true
+    },
+    {
+      "version": "legacy",
+      "label": "Ed25519",
+      "sha256": "cb309dd2fa2af23cdb97380d5dbce7941e0d0e2593b22a6fb43354e6da52ae3c",
+      "size": 279,
+      "data": "0ce80300000000000000",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0ce80300000000000000"
+        ]
+      ],
+      "exact": true,
+      "file": "950267",
+      "sdk": "rust",
+      "ix": true
+    },
+    {
+      "version": "legacy",
+      "label": "harvest",
+      "sha256": "1b045a7d2632c672635d6382e285a3211c3b982cd3cf6fc1d280385a3dfc1921",
+      "size": 270,
+      "data": "1a04",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a04"
+        ]
+      ],
+      "exact": true,
+      "file": "950278",
+      "sdk": "rust",
+      "ix": true
+    },
+    {
+      "version": 0,
+      "label": "harvest",
+      "sha256": "a9a17f3486c71f5a1cd5983822dc9f12b3b077252d9cd2fcec7ff5aec17fb3ec",
+      "size": 272,
+      "data": "1a04",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a04"
+        ]
+      ],
+      "exact": true,
+      "file": "950342",
+      "sdk": "rust",
+      "ix": true
+    },
+    {
+      "version": "legacy",
+      "label": "Ed25519-B",
+      "sha256": "bbdc13f525cde8b9da6fea8fe66dddd3d5a452b2ce3c6723fca87ac1910fbddc",
+      "size": 279,
+      "data": "0c085200000000000000",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0c085200000000000000"
+        ]
+      ],
+      "exact": true,
+      "file": "950270",
+      "sdk": "rust",
+      "ix": true
+    },
+    {
+      "version": 2,
+      "label": "withdraw",
+      "sha256": "f1a9a6b690f0669ddac6d1dcb65a1e8c9430a281688e4bd79e6998ab7c5ab05c",
+      "size": 252,
+      "data": "1a02",
+      "error": "Custom error: invalid transaction discriminator",
+      "file": "947700",
+      "sdk": "rust",
+      "stage": "decode",
+      "ix": false
+    }
+  ]
+}
