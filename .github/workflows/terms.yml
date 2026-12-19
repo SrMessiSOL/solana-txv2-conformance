@@ -1,0 +1,54 @@
+name: Signed terms and settlement
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/terms.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: |
+          node --input-type=module <<'EOF'
+          import {readFileSync} from 'node:fs'
+          import assert from 'node:assert/strict'
+          import {setTimeout as wait} from 'node:timers/promises'
+          const events=readFileSync('results/epoch-102-104.jsonl','utf8').trim().split('\n').map(JSON.parse)
+          const rows=events.filter(x=>x.event==='outcome'&&!x.label.endsWith('baseline'))
+          assert.equal(rows.length,6)
+          async function rpc(method,...params){
+           await wait(600)
+           const res=await fetch('https://edgenet.solana.com',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(12000)})
+           const {result,error}=await res.json()
+           assert.ok(result,JSON.stringify(error))
+           return result
+          }
+          assert.equal(await rpc('getGenesisHash'),'wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk')
+          for(const x of rows){
+           const get=e=>events.find(y=>y.label===x.label&&y.event===e)
+           const r=get('receipt')
+           assert.equal(r.hash,get('presigned').hash)
+           const t=await rpc('getTransaction',r.id,{commitment:'finalized',encoding:'jsonParsed',maxSupportedTransactionVersion:2})
+           assert.equal(t.slot,r.slot)
+           assert.deepEqual(t.meta.err,r.err)
+           const msg=t.transaction.message
+           const {type,info}=msg.instructions[1].parsed
+           function delta(key){
+            const i=msg.accountKeys.findIndex(k=>k.pubkey===key)
+            const balance=rows=>Number(rows.find(y=>y.accountIndex===i&&y.mint===info.mint).uiTokenAmount.amount)
+            return balance(t.meta.postTokenBalances)-balance(t.meta.preTokenBalances)
+           }
+           const gross=-delta(info.source),credit=delta(info.destination)
+           assert.deepEqual([gross||0,credit,gross-credit||0],x.deltas)
+           console.log('CASE '+JSON.stringify({slot:r.slot,id:r.id,label:x.label,type,info,gross,credit,residual:gross-credit,fee:t.meta.fee,error:r.err,initial:get('presigned').err,updated:get('simulation').err}))
+          }
+          EOF
