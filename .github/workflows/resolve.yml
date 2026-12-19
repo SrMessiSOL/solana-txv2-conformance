@@ -1,0 +1,29 @@
+name: Blind identifier resolution
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['blind.mjs','resolve.mjs','.github/workflows/resolve.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: |
+          mkdir reader
+          cp resolve.mjs reader/
+          npm install --prefix reader --ignore-scripts --no-audit --no-fund bs58@6.0.0 @solana/kit@8.7.0-experimental-20261218140548
+          node blind.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resolution
+          path: resolution.json
