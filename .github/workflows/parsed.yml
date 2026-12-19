@@ -1,0 +1,21 @@
+name: Parsed receipt comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['parsed.mjs', '.github/workflows/parsed.yml']
+permissions:
+  contents: read
+concurrency: parsed-boundary
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: node parsed.mjs
