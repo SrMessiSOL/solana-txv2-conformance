@@ -43,3 +43,11 @@ The runner executes `node epoch.mjs prepare`, `node epoch.mjs observe` and `node
 [Token-2022 fee schedule](https://github.com/solana-program/token-2022/blob/main/program/src/extension/transfer_fee/processor.rs) · [Transfer checks](https://github.com/solana-program/token-2022/blob/main/program/src/processor.rs) · [Durable nonce semantics](https://solana.com/developers/docs/core/transactions/durable-nonces)
 
 This is a functional comparison of one schedule, mint and cluster build. It does not measure performance distributions or establish security properties.
+
+## Historical RPC comparison
+
+[Run 50542712043](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50542712043) · [Observations](results/rpc-50542712043.json)
+
+Run `node rpc.mjs` with Node 24. This read-only probe records differences even when the job completes successfully. All 12 mint history IDs appeared in order with page sizes 2 and 3. The until cursor was exclusive. Each of eight transfer receipts matched its status, history and original wire hash, including two expected errors. All eight slots were distinct.
+
+Encoding arrays record slot/error match, fee match, CU match, log count or JS type, and equality of logs with base64. Block arrays record wire hash found, log count or type, and log equality. Every log field was a non-array of type object, consistent with null. This probe cannot distinguish null from a JSON object. [RPC documentation](https://solana.com/docs/rpc/json-structures) allows null when log recording is disabled.
