@@ -1,0 +1,178 @@
+{
+  "run": "https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50547135422",
+  "workflowCommit": "a36b816a2e571aeb17fb9151b50cfc87b4bce84d",
+  "web3": "35e98eae8411fa612c177d0a70d6a4e1e34e043a",
+  "kit": "8.7.0-experimental-20261218140548",
+  "rust": "blueshift-gg/solana-sdk@68650ae75301f169e060698457594c9339b1bb4f",
+  "notes": "file = slot. Inputs are finalized Edgenet wires checked against archived SHA256. ix compares program and instruction payload. exact compares serialized bytes. idMatch compares the computed transaction ID to the archived RPC ID. web3 uses Kit. Rust is the Blueshift fork. No experimental solders target identified.",
+  "cases": [
+    {
+      "file": "947683",
+      "sdk": "web3",
+      "id": "92cf72ff9233478aa9960f8625f06896def74a3065a7d8aa45eb638ad0cdb1a3",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0ce80300000000000000"
+        ]
+      ],
+      "exact": true,
+      "idMatch": true,
+      "ix": true
+    },
+    {
+      "file": "947683",
+      "sdk": "kit",
+      "id": "92cf72ff9233478aa9960f8625f06896def74a3065a7d8aa45eb638ad0cdb1a3",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0ce80300000000000000"
+        ]
+      ],
+      "exact": true,
+      "idMatch": true,
+      "ix": true
+    },
+    {
+      "file": "947687",
+      "sdk": "web3",
+      "id": "b9acd97a7309aada7399fd6c0c99365c5892b808ff7b9b9d602c7923588aa369",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0c085200000000000000"
+        ]
+      ],
+      "exact": true,
+      "idMatch": true,
+      "ix": true
+    },
+    {
+      "file": "947687",
+      "sdk": "kit",
+      "id": "b9acd97a7309aada7399fd6c0c99365c5892b808ff7b9b9d602c7923588aa369",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0c085200000000000000"
+        ]
+      ],
+      "exact": true,
+      "idMatch": true,
+      "ix": true
+    },
+    {
+      "file": "947691",
+      "sdk": "web3",
+      "id": "10fa8c2ce30c8c687fdfb359c035a2686a7188bf2823406f7e78e73c80bfdb12",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a04"
+        ]
+      ],
+      "exact": true,
+      "idMatch": true,
+      "ix": true
+    },
+    {
+      "file": "947691",
+      "sdk": "kit",
+      "id": "10fa8c2ce30c8c687fdfb359c035a2686a7188bf2823406f7e78e73c80bfdb12",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a04"
+        ]
+      ],
+      "exact": true,
+      "idMatch": true,
+      "ix": true
+    },
+    {
+      "file": "947700",
+      "sdk": "web3",
+      "id": "02b003cdb1d6a4b3bab5cb53476322d6c03c5325fe8689fced75c67e4ee43974",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a02"
+        ]
+      ],
+      "exact": true,
+      "idMatch": true,
+      "ix": true
+    },
+    {
+      "file": "947700",
+      "sdk": "kit",
+      "id": "02b003cdb1d6a4b3bab5cb53476322d6c03c5325fe8689fced75c67e4ee43974",
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a02"
+        ]
+      ],
+      "exact": true,
+      "idMatch": true,
+      "ix": true
+    },
+    {
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0ce80300000000000000"
+        ]
+      ],
+      "exact": true,
+      "file": "947683",
+      "id": "92cf72ff9233478aa9960f8625f06896def74a3065a7d8aa45eb638ad0cdb1a3",
+      "sdk": "rust",
+      "idMatch": true,
+      "ix": true
+    },
+    {
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "0c085200000000000000"
+        ]
+      ],
+      "exact": true,
+      "file": "947687",
+      "id": "b9acd97a7309aada7399fd6c0c99365c5892b808ff7b9b9d602c7923588aa369",
+      "sdk": "rust",
+      "idMatch": true,
+      "ix": true
+    },
+    {
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a04"
+        ]
+      ],
+      "exact": true,
+      "file": "947691",
+      "id": "10fa8c2ce30c8c687fdfb359c035a2686a7188bf2823406f7e78e73c80bfdb12",
+      "sdk": "rust",
+      "idMatch": true,
+      "ix": true
+    },
+    {
+      "decoded": [
+        [
+          "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "1a02"
+        ]
+      ],
+      "exact": true,
+      "file": "947700",
+      "id": "02b003cdb1d6a4b3bab5cb53476322d6c03c5325fe8689fced75c67e4ee43974",
+      "sdk": "rust",
+      "idMatch": true,
+      "ix": true
+    }
+  ]
+}
