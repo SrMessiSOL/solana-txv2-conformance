@@ -1,0 +1,181 @@
+{
+  "source": "results/epoch-102-104.jsonl",
+  "scope": "Six presigned TxV2 transfers across epochs 102 to 104. Two same-epoch baselines excluded. Vectors are gross debit, recipient credit and withheld increase in raw token units. Network fee in lamports.",
+  "assumption": "Projection only. Initial simulation recorded status, not balances. Apply the observed epoch 102 baseline (1000,990,10) for success and zero token movements for failure. All six were submitted, including two expected failures. Actual deltas use snapshots.",
+  "initial": [
+    4000,
+    3960,
+    40
+  ],
+  "actual": [
+    4000,
+    3800,
+    200
+  ],
+  "changedStatus": 4,
+  "updatedStatusMatches": 6,
+  "rows": [
+    {
+      "label": "Ed25519 floating",
+      "id": "a89930f4272a97dd45aed60e8a915b6f9ebb192f78cfbed39c34dcb4761acc50",
+      "sameWire": true,
+      "initialSimulationError": null,
+      "updatedSimulationError": null,
+      "receiptError": null,
+      "expectedAtSigning": [
+        1000,
+        990,
+        10
+      ],
+      "actual": [
+        1000,
+        950,
+        50
+      ],
+      "fee": 5000,
+      "nonceChanged": true
+    },
+    {
+      "label": "Ed25519 locked10",
+      "id": "73a876fcddaf028f7b5dca52220d584aa22f649f7ac447ebcc53db6686021b03",
+      "sameWire": true,
+      "initialSimulationError": null,
+      "updatedSimulationError": {
+        "InstructionError": [
+          1,
+          {
+            "Custom": 32
+          }
+        ]
+      },
+      "receiptError": {
+        "InstructionError": [
+          1,
+          {
+            "Custom": 32
+          }
+        ]
+      },
+      "expectedAtSigning": [
+        1000,
+        990,
+        10
+      ],
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "fee": 5000,
+      "nonceChanged": true
+    },
+    {
+      "label": "Ed25519 locked50",
+      "id": "653da4e325c1b6b488a03bfcf6fed91c57b5a9bc50937fc8f28adf3effe8b2ea",
+      "sameWire": true,
+      "initialSimulationError": {
+        "InstructionError": [
+          1,
+          {
+            "Custom": 32
+          }
+        ]
+      },
+      "updatedSimulationError": null,
+      "receiptError": null,
+      "expectedAtSigning": [
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        1000,
+        950,
+        50
+      ],
+      "fee": 5000,
+      "nonceChanged": true
+    },
+    {
+      "label": "ML-DSA-44 floating",
+      "id": "b941783856d12bb6937d8347c7b55e5dbe3678a17bd139b5511a5bac21509128",
+      "sameWire": true,
+      "initialSimulationError": null,
+      "updatedSimulationError": null,
+      "receiptError": null,
+      "expectedAtSigning": [
+        1000,
+        990,
+        10
+      ],
+      "actual": [
+        1000,
+        950,
+        50
+      ],
+      "fee": 5000,
+      "nonceChanged": true
+    },
+    {
+      "label": "ML-DSA-44 locked10",
+      "id": "d79a424cdb9cf0adbbab9de1f9d2aaa162550f949af16c8e535d334fd1901ead",
+      "sameWire": true,
+      "initialSimulationError": null,
+      "updatedSimulationError": {
+        "InstructionError": [
+          1,
+          {
+            "Custom": 32
+          }
+        ]
+      },
+      "receiptError": {
+        "InstructionError": [
+          1,
+          {
+            "Custom": 32
+          }
+        ]
+      },
+      "expectedAtSigning": [
+        1000,
+        990,
+        10
+      ],
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "fee": 5000,
+      "nonceChanged": true
+    },
+    {
+      "label": "ML-DSA-44 locked50",
+      "id": "3515b3498e3deca7ec196df711ad3777d8ce0357704780aabf2a5e064775ed9d",
+      "sameWire": true,
+      "initialSimulationError": {
+        "InstructionError": [
+          1,
+          {
+            "Custom": 32
+          }
+        ]
+      },
+      "updatedSimulationError": null,
+      "receiptError": null,
+      "expectedAtSigning": [
+        0,
+        0,
+        0
+      ],
+      "actual": [
+        1000,
+        950,
+        50
+      ],
+      "fee": 5000,
+      "nonceChanged": true
+    }
+  ]
+}
