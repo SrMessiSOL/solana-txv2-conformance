@@ -2,6 +2,25 @@
 
 Does a Token-2022 transfer signed before a scheduled fee change behave the same with Ed25519 and ML-DSA-44 after the new rate takes effect? This independent Edgenet experiment compares native V2 transactions with a single typed signer. The same signer pays the network fee, controls the durable nonce and owns the source account.
 
+## Results · 19 December 2026
+
+[Run 50536333823](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50536333823) · [Observations and signed packet hashes](results/epoch-102-104.jsonl) · [Test mint](https://explorer.solana.com/address/7auCxPXPyLHp9gzbwWRttL69adiNrXCXwavSaMM8nYrH?cluster=edgenet)
+
+Both schemes produced the same ledger effects in all four paired cases. Signing finished in epoch 102 at slot 920,088. The new rate took effect in epoch 104 at slot 936,000. The runner observed epoch 104 at slot 936,008. The six delayed transactions used the same bytes signed about 50 minutes earlier.
+
+| Click for receipt | Slot | Result | Debited | Credited | Withheld | Bytes | CU |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| [Ed25519 baseline](https://explorer.solana.com/tx/9b90fdef25a5a64b34945a30f7fc1f6fd73ddb72777378189e5ecb0549933966?cluster=edgenet) | 920058 | Success | 1000 | 990 | 10 | 409 | 3560 |
+| [ML-DSA-44 baseline](https://explorer.solana.com/tx/c38638b0e182fd9ed24a58f2f700049e5e61210b63a2c3153e7f9dfcb606c647?cluster=edgenet) | 920075 | Success | 1000 | 990 | 10 | 4078 | 3560 |
+| [Ed25519 floating](https://explorer.solana.com/tx/a89930f4272a97dd45aed60e8a915b6f9ebb192f78cfbed39c34dcb4761acc50?cluster=edgenet) | 936020 | Success | 1000 | 950 | 50 | 400 | 3419 |
+| [Ed25519 locked10](https://explorer.solana.com/tx/73a876fcddaf028f7b5dca52220d584aa22f649f7ac447ebcc53db6686021b03?cluster=edgenet) | 936025 | FeeMismatch | 0 | 0 | 0 | 409 | 3255 |
+| [Ed25519 locked50](https://explorer.solana.com/tx/653da4e325c1b6b488a03bfcf6fed91c57b5a9bc50937fc8f28adf3effe8b2ea?cluster=edgenet) | 936035 | Success | 1000 | 950 | 50 | 409 | 3560 |
+| [ML-DSA-44 floating](https://explorer.solana.com/tx/b941783856d12bb6937d8347c7b55e5dbe3678a17bd139b5511a5bac21509128?cluster=edgenet) | 936045 | Success | 1000 | 950 | 50 | 4069 | 3419 |
+| [ML-DSA-44 locked10](https://explorer.solana.com/tx/d79a424cdb9cf0adbbab9de1f9d2aaa162550f949af16c8e535d334fd1901ead?cluster=edgenet) | 936049 | FeeMismatch | 0 | 0 | 0 | 4078 | 3255 |
+| [ML-DSA-44 locked50](https://explorer.solana.com/tx/3515b3498e3deca7ec196df711ad3777d8ce0357704780aabf2a5e064775ed9d?cluster=edgenet) | 936053 | Success | 1000 | 950 | 50 | 4078 | 3560 |
+
+All eight packet hashes matched. Each transaction advanced its own nonce and cost 5,000 test lamports, including both confirmed failures. Both locked10 packets simulated successfully before activation and failed afterward. Both locked50 packets did the reverse. A durable nonce kept the authorization usable, but did not preserve the fee quote. These results cover one mint and one epoch transition.
+
 ## Design
 
 A disposable mint with zero decimals starts at 100 basis points and schedules 500 basis points for epoch E+2. Both rates are below the configured maximum fee on a 1,000-unit payment. Each signing scheme gets its own funded source and destination, plus four separate nonce accounts. All eight transfers are signed under the old schedule. No private key or pending signed transaction is uploaded. The public pre-activation artifact contains SHA-256 fingerprints and observations. The prepare process exits before the wait. The finish process reads only the saved packets and verifies their hashes.
