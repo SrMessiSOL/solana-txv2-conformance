@@ -57,12 +57,15 @@ jobs:
            assert.equal(messageId(tx.messageBytes),id)
            row.rebuiltId=messageId(rebuilt.messageBytes)
            row.sameBytes=Buffer.from(tx.messageBytes).equals(rebuilt.messageBytes)
-           row.sameInstructions=eq(original.instructions,again.instructions)
+           const normalize=t=>t.instructions.map(i=>[i.programAddress,(i.accounts??[]).map(a=>[a.address,a.role]),Buffer.from(i.data??[]).toString('hex')])
+           row.sameInstructions=eq(normalize(original),normalize(again))
+           row.sameId=id===row.rebuiltId
            row.samePayer=original.feePayer.address===again.feePayer.address
            row.sameLifetime=eq(original.lifetimeConstraint,again.lifetimeConstraint)
            row.sameConfig=eq(m.configValues,n.configValues)&&m.configMask===n.configMask
            row.keyOrder=n.staticAccounts.map(x=>m.staticAccounts.indexOf(x))
-           row.changedFields=Object.keys(m).filter(x=>!eq(m[x],n[x]))
+           const clean=v=>JSON.stringify(v,(_,a)=>typeof a==='bigint'?String(a):a instanceof Uint8Array?Array.from(a):a)
+           row.changedFields=Object.keys(m).filter(x=>!eq(clean(m[x]),clean(n[x])))
            }catch(e){row.error=String(e).slice(0,240);errors++}
            console.log('CASE '+JSON.stringify(row))
           }
