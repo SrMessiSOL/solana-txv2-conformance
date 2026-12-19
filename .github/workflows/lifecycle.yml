@@ -1,0 +1,27 @@
+name: Transfer fee lifecycle
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['lifecycle.mjs', '.github/workflows/lifecycle.yml']
+permissions:
+  contents: read
+concurrency: lifecycle-boundary
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts --no-audit --no-fund --no-save @solana/web3.js@1.98.4 @solana/spl-token@0.4.14
+      - run: node lifecycle.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lifecycle
+          path: evidence.jsonl
