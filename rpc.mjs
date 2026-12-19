@@ -57,11 +57,11 @@ for(const [i,r] of rows.entries()){
  for(const encoding of ['base64','json','jsonParsed']){
  const t=encoding==='base64'?tx:await rpc('getTransaction',r.id,{...opts,encoding})
  const m=t?.meta
- result[encoding]=!!m&&matches({slot:t.slot,err:m.err})&&m.fee===r.fee&&m.computeUnitsConsumed===r.cu&&Array.isArray(m.logMessages)&&eq(m.logMessages,tx?.meta?.logMessages)
+ result[encoding]=[!!m&&matches({slot:t.slot,err:m.err}),m?.fee===r.fee,m?.computeUnitsConsumed===r.cu,Array.isArray(m?.logMessages)?m.logMessages.length:typeof m?.logMessages,eq(m?.logMessages,tx?.meta?.logMessages)]
  }
  const block=await rpc('getBlock',r.slot,{...opts,rewards:false,transactionDetails:'full'})
  const b=block?.transactions?.find(x=>hash(x)===r.hash)
- result.block=!!b&&Array.isArray(b.meta?.logMessages)&&eq(b.meta.logMessages,tx?.meta?.logMessages)
+ result.block=[!!b,Array.isArray(b?.meta?.logMessages)?b.meta.logMessages.length:typeof b?.meta?.logMessages,eq(b?.meta?.logMessages,tx?.meta?.logMessages)]
  observe(result)
 }
 console.log('SUMMARY',report.calls.length)
