@@ -1,0 +1,36 @@
+{
+  "run": 50549797555,
+  "input": "replay-input.json",
+  "command": "node replay.mjs (Node 24, clean checkout without replay.db)",
+  "sources": [
+    "archived RPC lookup ID",
+    "getTransaction first signature",
+    "getBlock signatures entry"
+  ],
+  "limits": "30 unique finalized transactions. Repeated delivery is simulated. Alias mappings are known before replay. Controlled database reopen and rollback only. After first commit all transactions are already present. No live network throughput or crash recovery claim.",
+  "stats": [
+    {
+      "version": "legacy",
+      "transactions": 4,
+      "keys": 4
+    },
+    {
+      "version": 0,
+      "transactions": 4,
+      "keys": 4
+    },
+    {
+      "version": 2,
+      "transactions": 22,
+      "keys": 66
+    },
+    {
+      "attempts": 1080000,
+      "reopens": 119,
+      "rollbacks": 12,
+      "rawKeys": 74,
+      "verifiedIds": 30,
+      "failed": 2
+    }
+  ]
+}
