@@ -14,7 +14,7 @@ function classify(key){
  const bytes=Buffer.from(bs58.decode(key))
  if(bytes.length===64){
   if(bytes.subarray(32).equals(Buffer.alloc(32,255)))return ['index',bytes.subarray(0,32).toString('hex')]
-  return ['classic',key]
+  return ['base58_64',key]
  }
  if(bytes.length===65&&bytes[0]===0)return ['typedEd',null]
  if(bytes.length===3734&&bytes[0]===1)return ['typedML',null]
@@ -53,7 +53,10 @@ for(const id of new Set(rows.map(r=>r.candidate).filter(Boolean))){
   // Only derive the typed entry for single-signer transactions.
   if(Object.keys(tx.signatures).length===1){
    const entry=bs58.encode(wire.subarray(message.length))
-   if(classify(entry)[0].startsWith('typed'))bind(entry,actual)
+   const scheme=classify(entry)[0]
+   if(scheme.startsWith('typed'))bind(entry,actual)
+   // The JSON first signature may omit the Ed25519 scheme byte.
+   if(scheme==='typedEd')bind(bs58.encode(wire.subarray(message.length+1)),actual)
   }
   bind(bs58.encode(Buffer.concat([Buffer.from(actual,'hex'),Buffer.alloc(32,255)])),actual)
  }
