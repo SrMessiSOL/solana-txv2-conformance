@@ -1,0 +1,26 @@
+name: Mixed RPC replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['replay.mjs','.github/workflows/replay.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts --no-audit --no-fund bs58@6.0.0
+      - run: node replay.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay
+          path: replay-input.json
