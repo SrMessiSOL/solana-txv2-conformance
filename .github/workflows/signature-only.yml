@@ -1,0 +1,20 @@
+name: First signature lookup
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['signature-only.mjs','.github/workflows/signature-only.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: node signature-only.mjs
