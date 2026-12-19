@@ -1,0 +1,225 @@
+{
+  "run": 50549005043,
+  "note": "Raw token units. info.feeAmount is the expected token fee in the instruction, if specified. residual is gross debit minus net credit, reconciled to the archived withheld change. fee is network cost in lamports. initial and updated are simulation errors.",
+  "sumExplicitAll": 120,
+  "sumExplicitSuccessful": 100,
+  "sumActualWithheld": 200,
+  "rows": [
+    {
+      "slot": 936020,
+      "id": "a89930f4272a97dd45aed60e8a915b6f9ebb192f78cfbed39c34dcb4761acc50",
+      "label": "Ed25519 floating",
+      "type": "transferChecked",
+      "info": {
+        "authority": "Hw8jLeHLUFzPCudJ4Q5sLmVxAWD4zErqhU67jZvFt11e",
+        "destination": "942zdjRZNaveQdzMu4ELVPekgJNq1joMP8256TRwE4Ed",
+        "mint": "7auCxPXPyLHp9gzbwWRttL69adiNrXCXwavSaMM8nYrH",
+        "source": "6A6TRGnPJGoL4dyw7V8EwqA4xQERFhaBG9wTmx7x89Lq",
+        "tokenAmount": {
+          "amount": "1000",
+          "decimals": 0,
+          "uiAmount": 1000,
+          "uiAmountString": "1000"
+        }
+      },
+      "gross": 1000,
+      "credit": 950,
+      "residual": 50,
+      "fee": 5000,
+      "error": null,
+      "initial": null,
+      "updated": null
+    },
+    {
+      "slot": 936025,
+      "id": "73a876fcddaf028f7b5dca52220d584aa22f649f7ac447ebcc53db6686021b03",
+      "label": "Ed25519 locked10",
+      "type": "transferCheckedWithFee",
+      "info": {
+        "authority": "Hw8jLeHLUFzPCudJ4Q5sLmVxAWD4zErqhU67jZvFt11e",
+        "destination": "942zdjRZNaveQdzMu4ELVPekgJNq1joMP8256TRwE4Ed",
+        "feeAmount": {
+          "amount": "10",
+          "decimals": 0,
+          "uiAmount": 10,
+          "uiAmountString": "10"
+        },
+        "mint": "7auCxPXPyLHp9gzbwWRttL69adiNrXCXwavSaMM8nYrH",
+        "source": "6A6TRGnPJGoL4dyw7V8EwqA4xQERFhaBG9wTmx7x89Lq",
+        "tokenAmount": {
+          "amount": "1000",
+          "decimals": 0,
+          "uiAmount": 1000,
+          "uiAmountString": "1000"
+        }
+      },
+      "gross": 0,
+      "credit": 0,
+      "residual": 0,
+      "fee": 5000,
+      "error": {
+        "InstructionError": [
+          1,
+          {
+            "Custom": 32
+          }
+        ]
+      },
+      "initial": null,
+      "updated": {
+        "InstructionError": [
+          1,
+          {
+            "Custom": 32
+          }
+        ]
+      }
+    },
+    {
+      "slot": 936035,
+      "id": "653da4e325c1b6b488a03bfcf6fed91c57b5a9bc50937fc8f28adf3effe8b2ea",
+      "label": "Ed25519 locked50",
+      "type": "transferCheckedWithFee",
+      "info": {
+        "authority": "Hw8jLeHLUFzPCudJ4Q5sLmVxAWD4zErqhU67jZvFt11e",
+        "destination": "942zdjRZNaveQdzMu4ELVPekgJNq1joMP8256TRwE4Ed",
+        "feeAmount": {
+          "amount": "50",
+          "decimals": 0,
+          "uiAmount": 50,
+          "uiAmountString": "50"
+        },
+        "mint": "7auCxPXPyLHp9gzbwWRttL69adiNrXCXwavSaMM8nYrH",
+        "source": "6A6TRGnPJGoL4dyw7V8EwqA4xQERFhaBG9wTmx7x89Lq",
+        "tokenAmount": {
+          "amount": "1000",
+          "decimals": 0,
+          "uiAmount": 1000,
+          "uiAmountString": "1000"
+        }
+      },
+      "gross": 1000,
+      "credit": 950,
+      "residual": 50,
+      "fee": 5000,
+      "error": null,
+      "initial": {
+        "InstructionError": [
+          1,
+          {
+            "Custom": 32
+          }
+        ]
+      },
+      "updated": null
+    },
+    {
+      "slot": 936045,
+      "id": "b941783856d12bb6937d8347c7b55e5dbe3678a17bd139b5511a5bac21509128",
+      "label": "ML-DSA-44 floating",
+      "type": "transferChecked",
+      "info": {
+        "authority": "GeYSsaDPMLMfunMM984CB8nJgnzbJtRHGA7JBG7VvpG7",
+        "destination": "6wbVh4g3QDwGv1bPnubNTT7aDPCM6qBMXZE4rNA828Az",
+        "mint": "7auCxPXPyLHp9gzbwWRttL69adiNrXCXwavSaMM8nYrH",
+        "source": "DNsBAEXx42JSBio6u7PGqiHWCvboHzyqYaHQMeAZyoXf",
+        "tokenAmount": {
+          "amount": "1000",
+          "decimals": 0,
+          "uiAmount": 1000,
+          "uiAmountString": "1000"
+        }
+      },
+      "gross": 1000,
+      "credit": 950,
+      "residual": 50,
+      "fee": 5000,
+      "error": null,
+      "initial": null,
+      "updated": null
+    },
+    {
+      "slot": 936049,
+      "id": "d79a424cdb9cf0adbbab9de1f9d2aaa162550f949af16c8e535d334fd1901ead",
+      "label": "ML-DSA-44 locked10",
+      "type": "transferCheckedWithFee",
+      "info": {
+        "authority": "GeYSsaDPMLMfunMM984CB8nJgnzbJtRHGA7JBG7VvpG7",
+        "destination": "6wbVh4g3QDwGv1bPnubNTT7aDPCM6qBMXZE4rNA828Az",
+        "feeAmount": {
+          "amount": "10",
+          "decimals": 0,
+          "uiAmount": 10,
+          "uiAmountString": "10"
+        },
+        "mint": "7auCxPXPyLHp9gzbwWRttL69adiNrXCXwavSaMM8nYrH",
+        "source": "DNsBAEXx42JSBio6u7PGqiHWCvboHzyqYaHQMeAZyoXf",
+        "tokenAmount": {
+          "amount": "1000",
+          "decimals": 0,
+          "uiAmount": 1000,
+          "uiAmountString": "1000"
+        }
+      },
+      "gross": 0,
+      "credit": 0,
+      "residual": 0,
+      "fee": 5000,
+      "error": {
+        "InstructionError": [
+          1,
+          {
+            "Custom": 32
+          }
+        ]
+      },
+      "initial": null,
+      "updated": {
+        "InstructionError": [
+          1,
+          {
+            "Custom": 32
+          }
+        ]
+      }
+    },
+    {
+      "slot": 936053,
+      "id": "3515b3498e3deca7ec196df711ad3777d8ce0357704780aabf2a5e064775ed9d",
+      "label": "ML-DSA-44 locked50",
+      "type": "transferCheckedWithFee",
+      "info": {
+        "authority": "GeYSsaDPMLMfunMM984CB8nJgnzbJtRHGA7JBG7VvpG7",
+        "destination": "6wbVh4g3QDwGv1bPnubNTT7aDPCM6qBMXZE4rNA828Az",
+        "feeAmount": {
+          "amount": "50",
+          "decimals": 0,
+          "uiAmount": 50,
+          "uiAmountString": "50"
+        },
+        "mint": "7auCxPXPyLHp9gzbwWRttL69adiNrXCXwavSaMM8nYrH",
+        "source": "DNsBAEXx42JSBio6u7PGqiHWCvboHzyqYaHQMeAZyoXf",
+        "tokenAmount": {
+          "amount": "1000",
+          "decimals": 0,
+          "uiAmount": 1000,
+          "uiAmountString": "1000"
+        }
+      },
+      "gross": 1000,
+      "credit": 950,
+      "residual": 50,
+      "fee": 5000,
+      "error": null,
+      "initial": {
+        "InstructionError": [
+          1,
+          {
+            "Custom": 32
+          }
+        ]
+      },
+      "updated": null
+    }
+  ]
+}
