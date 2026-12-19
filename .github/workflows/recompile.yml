@@ -18,8 +18,10 @@ jobs:
         with:
           node-version: '24'
       - run: |
-          npm install --ignore-scripts --no-fund --no-audit @solana/kit@8.7.0-experimental-20261218140548
+          npm install --ignore-scripts --no-fund --no-audit @solana/kit@8.7.0-experimental-20261218140548 @noble/hashes@1.8.0
           node --input-type=module <<'EOF'
+          import {blake3} from '@noble/hashes/blake3'
+          const messageId=bytes=>Buffer.from(blake3(Buffer.concat([Buffer.from('solana-tx-message-v1'),bytes]))).toString('hex')
           import * as k from '@solana/kit'
           import {readFileSync} from 'node:fs'
           import {createHash} from 'node:crypto'
@@ -52,7 +54,8 @@ jobs:
            const rebuilt=k.compileTransaction(original)
            const n=decoder.decode(rebuilt.messageBytes)
            const again=k.decompileTransactionMessage(n)
-           row.rebuiltId=k.getSignatureFromTransaction(rebuilt)
+           assert.equal(messageId(tx.messageBytes),id)
+           row.rebuiltId=messageId(rebuilt.messageBytes)
            row.sameBytes=Buffer.from(tx.messageBytes).equals(rebuilt.messageBytes)
            row.sameInstructions=eq(original.instructions,again.instructions)
            row.samePayer=original.feePayer.address===again.feePayer.address
