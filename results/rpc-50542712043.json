@@ -1,0 +1,301 @@
+{
+  "run": 50542712043,
+  "observations": [
+    {
+      "genesis": "wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk",
+      "first": 0
+    },
+    {
+      "limit": 2,
+      "total": 12,
+      "count": 12,
+      "unique": 12,
+      "same": true,
+      "cursor": "3515b3498e3deca7ec196df711ad3777d8ce0357704780aabf2a5e064775ed9d"
+    },
+    {
+      "limit": 3,
+      "total": 12,
+      "count": 12,
+      "unique": 12,
+      "same": true,
+      "cursor": "3515b3498e3deca7ec196df711ad3777d8ce0357704780aabf2a5e064775ed9d"
+    },
+    {
+      "until": "73a876fcddaf028f7b5dca52220d584aa22f649f7ac447ebcc53db6686021b03",
+      "exclusive": true
+    },
+    {
+      "label": "Ed25519 baseline",
+      "slot": 920058,
+      "history": true,
+      "status": true,
+      "hash": true,
+      "version": 2,
+      "base64": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "json": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "jsonParsed": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "block": [
+        true,
+        "object",
+        true
+      ]
+    },
+    {
+      "label": "ML-DSA-44 baseline",
+      "slot": 920075,
+      "history": true,
+      "status": true,
+      "hash": true,
+      "version": 2,
+      "base64": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "json": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "jsonParsed": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "block": [
+        true,
+        "object",
+        true
+      ]
+    },
+    {
+      "label": "Ed25519 floating",
+      "slot": 936020,
+      "history": true,
+      "status": true,
+      "hash": true,
+      "version": 2,
+      "base64": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "json": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "jsonParsed": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "block": [
+        true,
+        "object",
+        true
+      ]
+    },
+    {
+      "label": "Ed25519 locked10",
+      "slot": 936025,
+      "history": true,
+      "status": true,
+      "hash": true,
+      "version": 2,
+      "base64": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "json": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "jsonParsed": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "block": [
+        true,
+        "object",
+        true
+      ]
+    },
+    {
+      "label": "Ed25519 locked50",
+      "slot": 936035,
+      "history": true,
+      "status": true,
+      "hash": true,
+      "version": 2,
+      "base64": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "json": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "jsonParsed": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "block": [
+        true,
+        "object",
+        true
+      ]
+    },
+    {
+      "label": "ML-DSA-44 floating",
+      "slot": 936045,
+      "history": true,
+      "status": true,
+      "hash": true,
+      "version": 2,
+      "base64": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "json": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "jsonParsed": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "block": [
+        true,
+        "object",
+        true
+      ]
+    },
+    {
+      "label": "ML-DSA-44 locked10",
+      "slot": 936049,
+      "history": true,
+      "status": true,
+      "hash": true,
+      "version": 2,
+      "base64": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "json": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "jsonParsed": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "block": [
+        true,
+        "object",
+        true
+      ]
+    },
+    {
+      "label": "ML-DSA-44 locked50",
+      "slot": 936053,
+      "history": true,
+      "status": true,
+      "hash": true,
+      "version": 2,
+      "base64": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "json": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "jsonParsed": [
+        true,
+        true,
+        true,
+        "object",
+        true
+      ],
+      "block": [
+        true,
+        "object",
+        true
+      ]
+    }
+  ]
+}
