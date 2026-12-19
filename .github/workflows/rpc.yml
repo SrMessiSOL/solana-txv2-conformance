@@ -1,0 +1,25 @@
+name: RPC receipt comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['rpc.mjs', '.github/workflows/rpc.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: node rpc.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rpc-report
+          path: rpc-report.json
