@@ -1,0 +1,36 @@
+name: Epoch boundary
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['epoch.mjs', '.github/workflows/epoch.yml']
+permissions:
+  contents: read
+concurrency: epoch-boundary
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 175
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts --no-audit --no-fund --no-save @solana/web3.js@1.98.4 @solana/spl-token@0.4.14
+      - name: Prepare, sign and verify baselines
+        run: node epoch.mjs prepare
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-packet-hashes
+          path: evidence.jsonl
+      - name: Wait for actual Token-2022 fee activation
+        run: node epoch.mjs observe
+      - name: Execute pre-signed packets and compare ledger effects
+        run: node epoch.mjs finish
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: observations
+          path: evidence.jsonl
