@@ -1,0 +1,74 @@
+{
+  "initial": {
+    "run": 50550166594,
+    "reads": 38,
+    "distinct": 30,
+    "counts": {
+      "classic": {
+        "total": 15,
+        "direct": 8,
+        "correct": 8,
+        "wrong": 0,
+        "pending": 7
+      },
+      "hex": {
+        "total": 22,
+        "direct": 22,
+        "correct": 22,
+        "wrong": 0,
+        "pending": 0
+      },
+      "index": {
+        "total": 22,
+        "direct": 22,
+        "correct": 22,
+        "wrong": 0,
+        "pending": 0
+      },
+      "typedML": {
+        "total": 15,
+        "direct": 0,
+        "correct": 15,
+        "wrong": 0,
+        "pending": 0
+      }
+    }
+  },
+  "revised": {
+    "run": 50550264306,
+    "commit": "499a63c8e0bc504c2f94baaf3a16a70c22226008",
+    "reads": 38,
+    "distinct": 30,
+    "counts": {
+      "index": {
+        "total": 22,
+        "direct": 22,
+        "correct": 22,
+        "wrong": 0,
+        "pending": 0
+      },
+      "base58_64": {
+        "total": 15,
+        "direct": 8,
+        "correct": 15,
+        "wrong": 0,
+        "pending": 0
+      },
+      "typedML": {
+        "total": 15,
+        "direct": 0,
+        "correct": 15,
+        "wrong": 0,
+        "pending": 0
+      },
+      "hex": {
+        "total": 22,
+        "direct": 22,
+        "correct": 22,
+        "wrong": 0,
+        "pending": 0
+      }
+    }
+  },
+  "limits": "Unlabeled shuffled set, not isolated signature lookups. Every v2 transaction had a hex ID and a padded block key present. Direct counts correct candidates before RPC confirmation. Seven bare Ed25519 signatures looked like ordinary base58 transaction IDs. Full single-signer transaction wires resolved them. No throughput or multisigner claims."
+}
