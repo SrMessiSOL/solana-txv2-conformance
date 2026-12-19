@@ -1,0 +1,147 @@
+name: Experimental TxV2
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/experimental.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - shell: bash
+        run: |
+          cat > get.py <<'EOF'
+          import json, pathlib, hashlib, base64, time, urllib.request, subprocess, importlib.metadata
+          
+          P=pathlib.Path
+          def rpc(method,*args):
+           time.sleep(.5)
+           req=urllib.request.Request('https://edgenet.solana.com',json.dumps(dict(jsonrpc='2.0',id=1,method=method,params=args)).encode(),{'Content-Type':'application/json'})
+           with urllib.request.urlopen(req,timeout=15) as res:return json.load(res)['result']
+          assert rpc('getGenesisHash')=='wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk'
+          P('fixtures').mkdir(exist_ok=True)
+          expected={}
+          rows=[]
+          for name in ['lifecycle-50544975071']:
+           events=list(map(json.loads,P('results/'+name+'.jsonl').read_text().splitlines()))
+           for r in events:
+            if r['event']!='audit':continue
+            v=r.get('version',2)
+            t=rpc('getTransaction',r['id'],dict(encoding='base64',commitment='finalized',maxSupportedTransactionVersion=2))
+            assert t['slot']==r['slot'] and t['version']==v and t['meta']['err'] is None
+            wire=base64.b64decode(t['transaction'][0])
+            digest=hashlib.sha256(wire).hexdigest()
+            if v==2:assert digest==next(x['hash'] for x in events if x['event']=='receipt' and x['id']==r['id'])
+            file=str(r['slot'])
+            P('fixtures',file).write_bytes(wire)
+            data={'harvest':'1a04','withdraw':'1a02'}.get(r['label'],'0c'+(1000 if r['label']=='Ed25519' else 21000).to_bytes(8,'little').hex()+'00')
+            expected[file]=dict(id=r["id"],version=v,label=r['label'],sha256=digest,size=len(wire),data=data)
+          
+          P('expected.json').write_text(json.dumps(expected))
+          
+          EOF
+          python get.py
+          mkdir -p web rust src
+          curl -fsSL https://codeload.github.com/solana-foundation/solana-web3.js/tar.gz/35e98eae8411fa612c177d0a70d6a4e1e34e043a | tar xz --strip-components=1 -C web
+          curl -fsSL https://codeload.github.com/blueshift-gg/solana-sdk/tar.gz/68650ae75301f169e060698457594c9339b1bb4f | tar xz --strip-components=1 -C rust
+          cat > Cargo.toml <<'EOF'
+          [package]
+          name="compare"
+          version="0.1.0"
+          edition="2021"
+          [dependencies]
+          solana-transaction={path="rust/transaction",features=["wincode","blake3"]}
+          wincode="0.6"
+          serde_json="1"
+          hex="0.4"
+          EOF
+          cat > src/main.rs <<'EOF'
+          use solana_transaction::versioned::VersionedTransaction;
+          use serde_json::json;
+          fn main(){
+           for item in std::fs::read_dir("fixtures").unwrap(){
+            let item=item.unwrap();
+            let file=item.file_name().into_string().unwrap();
+            let buf=std::fs::read(item.path()).unwrap();
+            let result=match wincode::deserialize::<VersionedTransaction>(&buf){
+             Err(e)=>json!({"file":file,"sdk":"rust","stage":"decode","error":e.to_string()}),
+             Ok(tx)=>{
+              let keys=tx.message.static_account_keys();
+              let decoded:Vec<_>=tx.message.instructions().iter().map(|i|{
+                (keys.get(i.program_id_index as usize).map(|k|k.to_string()),hex::encode(&i.data))
+              }).collect();
+              json!({"file":file,"sdk":"rust","id":hex::encode(tx.txid().to_bytes()),"decoded":decoded,"exact":wincode::serialize(&tx).unwrap()==buf})
+             }
+            };
+            println!("{}",result);
+           }
+          }
+          
+          EOF
+          cat > check.ts <<'EOF'
+          import {TransactionV2} from './web/packages/web3.js-transaction-v2/src/index.ts'
+          import * as kit from '@solana/kit'
+          import fs from 'node:fs'
+          for(const file of fs.readdirSync('fixtures')){
+           const buf=fs.readFileSync('fixtures/'+file)
+           for(const sdk of ['web3','kit']){
+            let stage='decode'
+            try{
+             const web=sdk==='web3'
+             const tx=web?await TransactionV2.from(buf):kit.getTransactionDecoder().decode(buf)
+             stage='message'
+             const m=web?tx.message:kit.getCompiledTransactionMessageDecoder().decode(tx.messageBytes)
+             const ins=web?m.compiledInstructions:m.instructions
+             const keys=web?m.staticAccountKeys:m.staticAccounts
+             const decoded=ins.map(i=>[String(keys[web?i.programIdIndex:i.programAddressIndex]),Buffer.from(i.data??[]).toString('hex')])
+             stage='encode'
+             const wire=web?tx.serialize():kit.getTransactionEncoder().encode(tx)
+             console.log(JSON.stringify({file,sdk,id:web?tx.id:kit.getSignatureFromTransaction(tx),decoded,exact:buf.equals(wire)}))
+            }catch(e){console.log(JSON.stringify({file,sdk,stage,error:String(e).slice(0,155)}))}
+           }
+          }
+          
+          EOF
+          cat > verify.py <<'EOF'
+          import json
+          expected=json.load(open('expected.json'))
+          seen=set()
+          for line in open('output.jsonl'):
+           r=json.loads(line)
+           e=expected[r['file']]
+           seen.add((r['sdk'],r['file']))
+           r['idMatch']=r.get('id')==e['id']
+           r['ix']=r.get('decoded')==[['TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',e['data']]]
+           print('CASE '+json.dumps(r))
+          assert len(seen)==12
+          EOF
+          cargo run -q > rust.jsonl &
+          pid=$!
+          npm init -y >/dev/null
+          npm install --ignore-scripts --no-audit --no-fund @solana/kit@8.7.0-experimental-20261218140548 @solana/web3.js@3.2.1 @noble/hashes@1 @noble/post-quantum@0.8.0 esbuild
+          ./node_modules/.bin/esbuild check.ts --bundle --platform=node --format=esm --packages=external --alias:@solana/web3.js-signature-schemes=./web/packages/web3.js-signature-schemes/src/index.ts --outfile=check.mjs
+          node check.mjs | tee js.jsonl
+          wait "$pid"
+          cat js.jsonl rust.jsonl > output.jsonl
+          python verify.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: experimental
+          path: |
+            *.jsonl
+            expected.json
+            Cargo.lock
+            package-lock.json
