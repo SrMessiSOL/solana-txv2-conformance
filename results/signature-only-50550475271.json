@@ -1,0 +1,200 @@
+{
+  "run": 50550475271,
+  "commit": "2813fdc733a1260796c3bb93b6c9dfd0134b8310",
+  "notes": "Single-key lookups only. All first signatures queried before TxV2 ID controls. transaction = finalized getTransaction; status = getSignatureStatuses with searchTransactionHistory true. null denotes no record returned. failed refers to original execution.",
+  "rows": [
+    {
+      "slot": 920058,
+      "version": 2,
+      "first": "2kWJWvFdw4YrDNRDhYsUkvZAUzqgDKcSJTwEvuijboGzDY5zJMWPWJLhj1BKMF6ehvFdL5hHfhVLNtpjtHygNHaT",
+      "id": "9b90fdef25a5a64b34945a30f7fc1f6fd73ddb72777378189e5ecb0549933966",
+      "failed": false,
+      "signatureOnly": {
+        "transaction": "null",
+        "status": "null"
+      },
+      "byId": {
+        "transaction": "match",
+        "status": "match"
+      }
+    },
+    {
+      "slot": 936020,
+      "version": 2,
+      "first": "G7Z9YvRYT9BQLsj9sNH5PEjdKSLQLxyijVrh7N8HNuRosj27ZRSpKJGyf6Gg3wjCPD22cfnwx4N3PSwWPfUy2jo",
+      "id": "a89930f4272a97dd45aed60e8a915b6f9ebb192f78cfbed39c34dcb4761acc50",
+      "failed": false,
+      "signatureOnly": {
+        "transaction": "null",
+        "status": "null"
+      },
+      "byId": {
+        "transaction": "match",
+        "status": "match"
+      }
+    },
+    {
+      "slot": 936025,
+      "version": 2,
+      "first": "27RXwtKkt56GJBV4tbtMVJRbyYnUExbYV7X4QF1zgfSHN9ggaE2b2YSE3jrawQuP7dvp4zHDqSucQ2737LS3i99r",
+      "id": "73a876fcddaf028f7b5dca52220d584aa22f649f7ac447ebcc53db6686021b03",
+      "failed": true,
+      "signatureOnly": {
+        "transaction": "null",
+        "status": "null"
+      },
+      "byId": {
+        "transaction": "match",
+        "status": "match"
+      }
+    },
+    {
+      "slot": 936035,
+      "version": 2,
+      "first": "to4bxn5Kb57XTVMrKHFGfnm6Ri7iMo2itwNqz1vZWoRRXR3BKLTiLrcPBWVT8ai4n9hcYywe4To9EsooarzUf1C",
+      "id": "653da4e325c1b6b488a03bfcf6fed91c57b5a9bc50937fc8f28adf3effe8b2ea",
+      "failed": false,
+      "signatureOnly": {
+        "transaction": "null",
+        "status": "null"
+      },
+      "byId": {
+        "transaction": "match",
+        "status": "match"
+      }
+    },
+    {
+      "slot": 947683,
+      "version": 2,
+      "first": "2q81uMQASUJEuvmT6A4g5zcTryqj8h7LU5Vwd3suYAkuWyeYket2ZA9TQ7yuPDd2H8gdDyjs4fhczrbmSRGXQRQT",
+      "id": "92cf72ff9233478aa9960f8625f06896def74a3065a7d8aa45eb638ad0cdb1a3",
+      "failed": false,
+      "signatureOnly": {
+        "transaction": "null",
+        "status": "null"
+      },
+      "byId": {
+        "transaction": "match",
+        "status": "match"
+      }
+    },
+    {
+      "slot": 947691,
+      "version": 2,
+      "first": "4kt1t4k4XXkbdaJLyhykjGWv6AWcDC6HTZz6nB69hjCtmeCNy15j9pJ9NKZ9apWskayYZeFP1DkW2J1KdteFypgM",
+      "id": "10fa8c2ce30c8c687fdfb359c035a2686a7188bf2823406f7e78e73c80bfdb12",
+      "failed": false,
+      "signatureOnly": {
+        "transaction": "null",
+        "status": "null"
+      },
+      "byId": {
+        "transaction": "match",
+        "status": "match"
+      }
+    },
+    {
+      "slot": 947700,
+      "version": 2,
+      "first": "5W3Bde6Yv526wSXRkfbTURRhmHMVKwBUZWN8Q7BN3hTuNNa8GAvDYLvu5WwcnwBnpzaHqSHw1js6PhzLT5iZtMf6",
+      "id": "02b003cdb1d6a4b3bab5cb53476322d6c03c5325fe8689fced75c67e4ee43974",
+      "failed": false,
+      "signatureOnly": {
+        "transaction": "null",
+        "status": "null"
+      },
+      "byId": {
+        "transaction": "match",
+        "status": "match"
+      }
+    },
+    {
+      "slot": 950267,
+      "version": "legacy",
+      "first": "5frheZL6iAmamYvjL2SPhvSt3eKh57ofvQVoavAV93sfCZdV8pwEUEf3qrBL1iHkunaocFN2FjdC1dRjh63gKzhz",
+      "id": "5frheZL6iAmamYvjL2SPhvSt3eKh57ofvQVoavAV93sfCZdV8pwEUEf3qrBL1iHkunaocFN2FjdC1dRjh63gKzhz",
+      "failed": false,
+      "signatureOnly": {
+        "transaction": "match",
+        "status": "match"
+      }
+    },
+    {
+      "slot": 950270,
+      "version": "legacy",
+      "first": "4bnXdqoCa1Hs6yBd5kD2NwDjVgnGayrinM6APFdu1QSyXwvAwWhuiQmVC1wPET6A7udKWaoDLfFH7JWzz8cGuavk",
+      "id": "4bnXdqoCa1Hs6yBd5kD2NwDjVgnGayrinM6APFdu1QSyXwvAwWhuiQmVC1wPET6A7udKWaoDLfFH7JWzz8cGuavk",
+      "failed": false,
+      "signatureOnly": {
+        "transaction": "match",
+        "status": "match"
+      }
+    },
+    {
+      "slot": 950278,
+      "version": "legacy",
+      "first": "3DY2dRK985DsRViidMHAtcpxq29W3WHajr72HGLFGqP11wKN48e3ioDBRF8sZ3iaa4T2U8Q84eqM7xnvy8VNsDNx",
+      "id": "3DY2dRK985DsRViidMHAtcpxq29W3WHajr72HGLFGqP11wKN48e3ioDBRF8sZ3iaa4T2U8Q84eqM7xnvy8VNsDNx",
+      "failed": false,
+      "signatureOnly": {
+        "transaction": "match",
+        "status": "match"
+      }
+    },
+    {
+      "slot": 950285,
+      "version": "legacy",
+      "first": "4i8SZ3F4EvFGvxXmmihu9pACv4VpqfDRuwCAdPktbKJ13SbyZuFPqPbv88c6r4qWDiWYaPU98T8Pvk7QnfAzhFjc",
+      "id": "4i8SZ3F4EvFGvxXmmihu9pACv4VpqfDRuwCAdPktbKJ13SbyZuFPqPbv88c6r4qWDiWYaPU98T8Pvk7QnfAzhFjc",
+      "failed": false,
+      "signatureOnly": {
+        "transaction": "match",
+        "status": "match"
+      }
+    },
+    {
+      "slot": 950326,
+      "version": 0,
+      "first": "3taN2tLEPVvcfeJr2sXXY4snYrxjMNr2uFbfRQNLYfFDsube2jK16FdM8CnptPpAiYrhdEZkymewikNa21Hfwv6b",
+      "id": "3taN2tLEPVvcfeJr2sXXY4snYrxjMNr2uFbfRQNLYfFDsube2jK16FdM8CnptPpAiYrhdEZkymewikNa21Hfwv6b",
+      "failed": false,
+      "signatureOnly": {
+        "transaction": "match",
+        "status": "match"
+      }
+    },
+    {
+      "slot": 950334,
+      "version": 0,
+      "first": "4if9rVnAWVVrSrGn1aXsGAK6WU6QEe8YqYq5Vohv29k1VtBhTZRdGqLeh4WhLx1TbkEHT35kobJQRvC9nWgs3S9X",
+      "id": "4if9rVnAWVVrSrGn1aXsGAK6WU6QEe8YqYq5Vohv29k1VtBhTZRdGqLeh4WhLx1TbkEHT35kobJQRvC9nWgs3S9X",
+      "failed": false,
+      "signatureOnly": {
+        "transaction": "match",
+        "status": "match"
+      }
+    },
+    {
+      "slot": 950342,
+      "version": 0,
+      "first": "5JaJEvQFVmYosat87Jda6t7K9Vh2Tx27p11ieiXPG1aj99uPNFWB5NhPabMRhn2WxDjGJxsaxRbsnUzUbbkwgtEG",
+      "id": "5JaJEvQFVmYosat87Jda6t7K9Vh2Tx27p11ieiXPG1aj99uPNFWB5NhPabMRhn2WxDjGJxsaxRbsnUzUbbkwgtEG",
+      "failed": false,
+      "signatureOnly": {
+        "transaction": "match",
+        "status": "match"
+      }
+    },
+    {
+      "slot": 950350,
+      "version": 0,
+      "first": "28LxAnfp4nCMm355sjtHWieY9hNmsnb9U11udaceBF7i7fLV7qJTpnYGBhzUyoFXCTMqbe6eBo56Xj6B2nBAPbUV",
+      "id": "28LxAnfp4nCMm355sjtHWieY9hNmsnb9U11udaceBF7i7fLV7qJTpnYGBhzUyoFXCTMqbe6eBo56Xj6B2nBAPbUV",
+      "failed": false,
+      "signatureOnly": {
+        "transaction": "match",
+        "status": "match"
+      }
+    }
+  ]
+}
