@@ -103,7 +103,7 @@ jobs:
              const tx=web?await TransactionV2.from(buf):kit.getTransactionDecoder().decode(buf)
              stage='message'
              const m=web?tx.message:kit.getCompiledTransactionMessageDecoder().decode(tx.messageBytes)
-             const ins=web?m.compiledInstructions:m.instructions
+             const ins=web?m.compiledInstructions:m.instructionHeaders.map((h,j)=>({programAddressIndex:h.programAccountIndex,data:m.instructionPayloads[j].instructionData}))
              const keys=web?m.staticAccountKeys:m.staticAccounts
              const decoded=ins.map(i=>[String(keys[web?i.programIdIndex:i.programAddressIndex]),Buffer.from(i.data??[]).toString('hex')])
              stage='encode'
