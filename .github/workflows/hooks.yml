@@ -2,7 +2,7 @@ name: Edgenet Transfer Hook
 on:
   push:
     branches: [experiment/transfer-hook]
-    paths: ['hooks/verify-fees.mjs', '.github/workflows/hooks.yml']
+    paths: ['hooks/matched.mjs', '.github/workflows/hooks.yml']
 permissions:
   contents: read
 concurrency: edgenet-transfer-hook
@@ -18,4 +18,13 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --ignore-scripts --no-audit --no-fund --no-save @solana/web3.js@1.98.4 @solana/spl-token@0.4.14
-      - run: node hooks/verify-fees.mjs
+      - run: node hooks/matched.mjs
+      - run: node hooks/matched.mjs --live
+        env:
+          PROGRAM: 8KCBFakSpMzKHjpEoWkz2595q8X53UoiwiueagYvHFGB
+      - run: node hooks/check-matched.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matched-evidence
+          path: evidence.jsonl
