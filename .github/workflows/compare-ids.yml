@@ -1,0 +1,110 @@
+name: Compare Kit WebSocket IDs with Agave
+on:
+  push:
+    branches: [verify/agave-local-ids]
+    paths: [.github/workflows/compare-ids.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: SrMessiSOL/kit
+          ref: 71c69801ac434bdf955a91539042fdaf1e31eabc
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: validator
+          run-id: 50676503515
+          github-token: ${{ github.token }}
+          path: .agave-tx-v2/bin
+      - run: |
+          chmod +x .agave-tx-v2/bin/solana-test-validator
+          .agave-tx-v2/bin/solana-test-validator --version
+          npm install -g pnpm@10.34.9 tsx@4.21.0
+          pnpm install --frozen-lockfile
+          pnpm exec turbo run compile:js --filter=@solana/kit... --concurrency=3
+      - name: Local-only ML-DSA-44 and block subscription comparison
+        run: |
+          bash scripts/start-tx-v2-test-validator.sh --rpc-pubsub-enable-block-subscription > "$RUNNER_TEMP/validator.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; tail -20 "$RUNNER_TEMP/validator.log"' EXIT
+          for i in {1..90}; do
+            kill -0 "$pid" || exit 1
+            if curl -fs http://127.0.0.1:18899/health | grep -qx ok; then break; fi
+            sleep 1
+          done
+          cd packages/test-tx-v2-e2e
+          cat > compare.ts <<'EOF'
+          import assert from 'node:assert/strict';
+          import {generateKeyPairSigner, getBase64EncodedWireTransaction, signTransactionMessageWithSigners} from '@solana/kit';
+          import {rpc,rpcSubscriptions,generateMlDsa44Signer,createV2TransactionMessage,getTransferSolInstruction} from './src/__tests__/__setup__.ts';
+          
+          const abortSignal=AbortSignal.timeout(60000);
+          const ac=new AbortController();
+          const signal=AbortSignal.any([abortSignal,ac.signal]);
+          const wait=()=>new Promise(r=>setTimeout(r,300));
+          async function http(method,...params){
+            const r=await fetch('http://127.0.0.1:18899',{method:'POST',signal,headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
+            const j=await r.json();
+            if(j.error) throw Error(JSON.stringify(j.error));
+            return j.result;
+          }
+          try {
+           console.log('CHECK version',await http('getVersion'));
+           const options=[{}, {showRewards:false}, {showRewards:true}];
+           const streams=await Promise.all(options.map(extra=>rpcSubscriptions.blockNotifications('all',{commitment:'confirmed',transactionDetails:'ids',...extra}).subscribe({abortSignal:signal})));
+           const rows=new Map();
+           const readers=streams.map(async(stream,index)=>{
+             for await (const {value} of stream){
+               if(value.err) throw Error(JSON.stringify(value.err));
+               if(!value.block)continue;
+               const b=value.block;
+               if(!rows.has(value.slot))rows.set(value.slot,new Map());
+               rows.get(value.slot).set(index,b);
+             }
+           });
+           const run=async()=>{
+             const payer=await generateMlDsa44Signer();
+             const recipient=await generateKeyPairSigner();
+             const faucet=await http('requestAirdrop',payer.address,100000000);
+             while((await http('getBalance',payer.address,{commitment:'confirmed'})).value===0)await wait();
+             const msg=await createV2TransactionMessage(payer,[getTransferSolInstruction(payer.address,recipient.address,10000000n)]);
+             const tx=await signTransactionMessageWithSigners(msg);
+             const wire=getBase64EncodedWireTransaction(tx);
+             const id=await http('sendTransaction',wire,{encoding:'base64',preflightCommitment:'confirmed'});
+             console.log('CHECK submitted',id);
+             let receipt;
+             while(!(receipt=await http('getTransaction',id,{encoding:'base64',maxSupportedTransactionVersion:2,commitment:'confirmed'})))await wait();
+             assert.equal(receipt.meta.err,null);
+             assert.equal(receipt.transaction[0],wire);
+             assert.equal(receipt.version,2);
+             const slot=BigInt(receipt.slot);
+             const block=await rpc.getBlock(slot,{commitment:'confirmed',transactionDetails:'ids',rewards:false}).send({abortSignal:signal});
+             console.log('CHECK getBlock',String(slot),JSON.stringify(block.transactionIds));
+             assert.ok(block.transactionIds.includes(id));
+             for(let n=0;n<35&&rows.get(slot)?.size!==3;n++)await wait();
+             const observed=rows.get(slot);
+             console.log('CHECK received',observed?.size,rows.size);
+             assert.equal(observed?.size,3);
+             for(const [i,b] of observed){
+               console.log('CHECK ws',JSON.stringify(options[i]),String(slot),Object.keys(b).join(','),JSON.stringify(b.transactionIds));
+               assert.equal(b.blockhash,block.blockhash);
+               assert.deepEqual(b.transactionIds,block.transactionIds);
+               assert.equal('signatures' in b||'transactions' in b,false);
+               assert.equal('rewards' in b,i===2);
+               if(i===2)assert.ok(Array.isArray(b.rewards));
+             }
+             console.log('CHECK PASS ML-DSA-44 transaction included and all three subscriptions match');
+           };
+           await Promise.race([run(),...readers.map(p=>p.then(()=>{throw Error('subscription ended')}))]);
+          } finally {ac.abort()}
+          EOF
+          timeout 100 tsx compare.ts
