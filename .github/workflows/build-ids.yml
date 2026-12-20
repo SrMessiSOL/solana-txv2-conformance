@@ -1,0 +1,35 @@
+name: Build local Agave ID validator
+on:
+  push:
+    branches: [verify/agave-local-ids]
+    paths: [.github/workflows/build-ids.yml]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: apfitzge/agave
+          ref: 6f54b247b0a5ebcf26bf4ed6cc4bca1f69ffb5d7
+          persist-credentials: false
+      - run: |
+          df -h .
+          sudo apt-get update -qq
+          sudo apt-get install -y libclang-dev libprotobuf-dev libssl-dev libudev-dev protobuf-compiler zlib1g-dev
+      - name: Compile test validator
+        env:
+          CARGO_PROFILE_DEV_DEBUG: '0'
+          CARGO_INCREMENTAL: '0'
+          CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
+        run: |
+          cargo build --locked -j 4 --package agave-validator --bin solana-test-validator
+          target/debug/solana-test-validator --version
+          target/debug/solana-test-validator --help | grep -iE 'pubsub|block-subscription' || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validator
+          path: target/debug/solana-test-validator
+          retention-days: 2
