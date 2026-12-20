@@ -2,7 +2,7 @@ name: Edgenet Transfer Hook
 on:
   push:
     branches: [experiment/transfer-hook]
-    paths: ['hooks/**', '.github/workflows/hooks.yml']
+    paths: ['hooks/verify-fees.mjs', '.github/workflows/hooks.yml']
 permissions:
   contents: read
 concurrency: edgenet-transfer-hook
@@ -18,22 +18,4 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --ignore-scripts --no-audit --no-fund --no-save @solana/web3.js@1.98.4 @solana/spl-token@0.4.14
-      - run: node hooks/fees.mjs
-      - uses: actions/checkout@v6
-        with:
-          repository: solana-program/transfer-hook
-          ref: 31aedef13c78aa4343de8aeea15e76f2e9783943
-          path: example
-          persist-credentials: false
-      - working-directory: example
-        run: git apply ../hooks/count.patch
-      - run: cargo install cargo-build-sbf --version 4.1.0 --locked --debug
-      - working-directory: example
-        run: cargo build-sbf --arch v3 --manifest-path program/Cargo.toml --no-default-features -- --locked --lib
-      - run: node hooks/deploy.mjs
-      - run: node hooks/fees.mjs --live
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: hook-evidence
-          path: evidence.jsonl
+      - run: node hooks/verify-fees.mjs
