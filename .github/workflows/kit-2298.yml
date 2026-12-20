@@ -1,0 +1,28 @@
+name: Kit 2298 block notification checks
+on:
+  push:
+    branches: [verify/kit-2298]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: SrMessiSOL/kit
+          ref: 5054332d6ce1c163ff506e7d38ac5376ed90cb12
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm install -g pnpm@10.34.9 && pnpm install --frozen-lockfile
+      - run: pnpm exec turbo run compile:js compile:typedefs --filter=@solana/rpc-subscriptions-api... --concurrency=3
+      - working-directory: packages/rpc-subscriptions-api
+        run: |
+          pnpm test:typecheck
+          pnpm test:unit:node --runInBand
+          pnpm exec eslint src/block-notifications.ts src/__typetests__/block-notifications-typetest.ts
+          pnpm exec prettier --write src/block-notifications.ts src/__typetests__/block-notifications-typetest.ts
+          git diff --exit-code
