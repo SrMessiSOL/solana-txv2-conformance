@@ -27,7 +27,7 @@ jobs:
           cd packages/anchor-pq
           cat > verify.ts <<'EOF'
           import assert from 'node:assert/strict';
-          import { AnchorPqProvider, createJsonRpcV2Transport, MlDsa44Signer, TOKEN_PROGRAM_ID } from './src/index.ts';
+          import { AnchorPqProvider, createJsonRpcV2Transport, MlDsa44Signer, TOKEN_2022_PROGRAM_ID } from './src/index.ts';
           const endpoint='https://edgenet.solana.com';
           async function rpc(method,...params) {
             const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
@@ -36,13 +36,13 @@ jobs:
           assert.equal(await rpc('getGenesisHash'),'wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk');
           const wallet=MlDsa44Signer.generate();
           const transport=createJsonRpcV2Transport(endpoint);
-          const provider=new AnchorPqProvider({wallet,transport,defaultConfig:{computeUnitLimit:50000}});
+          const provider=new AnchorPqProvider({wallet,transport,defaultConfig:{computeUnitLimit:50000,loadedAccountsDataSizeLimit:2097152}});
           const wait=async(fn)=>{for(let n=0;n<20;n++){const v=await fn();if(v)return v;await new Promise(r=>setTimeout(r,1500))}throw Error('timeout')};
           console.log('LIVE faucet',await rpc('requestAirdrop',wallet.address,10000000));
           await wait(async()=> (await rpc('getBalance',wallet.address,{commitment:'confirmed'})).value);
-          const sim=await provider.simulateV2([{programId:TOKEN_PROGRAM_ID,keys:[{pubkey:'So11111111111111111111111111111111111111112',isWritable:false,isSigner:false}],data:Uint8Array.of(21)}]);
+          const sim=await provider.simulateV2([{programId:TOKEN_2022_PROGRAM_ID,keys:[{pubkey:'8UUT7qnpCb9bJV2koDSjseTfqgUA8XRJzTfH69KynvzV',isWritable:false,isSigner:false}],data:Buffer.from([24,49,54,53])}]);
           console.log('LIVE simulation',JSON.stringify(sim.simulation));
-          const check=v=>{assert.equal(v.err,null);assert.equal(v.returnData.programId,TOKEN_PROGRAM_ID);assert.deepEqual(v.returnData.data,['pQAAAAAAAAA=','base64'])};
+          const check=v=>{assert.equal(v.err,null);assert.equal(v.returnData.programId,TOKEN_2022_PROGRAM_ID);assert.deepEqual(v.returnData.data,['pQAAAAAAAAA=','base64'])};
           check(sim.simulation);
           const id=await transport.sendTransactionV2(sim.wireBytes);
           console.log('LIVE tx',id);
