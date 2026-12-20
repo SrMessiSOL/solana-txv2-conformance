@@ -209,21 +209,25 @@ for(const pq of [false,true]){
  const data=good.packet.toString('base64')
  const detail={label,owner:addr(authority),resolved:addr(resolved),size:good.packet.length}
  if(!live){console.log('offline',detail);continue}
+ const readBalances=async minContextSlot=>{
+  const {value}=await rpc('getMultipleAccounts',[addr(x),addr(y)],{...config,minContextSlot})
+  return value.map((v,i)=>spl.unpackAccount([x,y][i],decode(v),token).amount.toString())
+ }
+ const before=await readBalances(0)
  const control=await simulate(bad.packet.toString('base64'))
- report('missing-account simulation',{...detail,err:control.err,logs:control.logs})
- assert.equal(control.err?.InstructionError?.[0],0)
+ report('missing-account simulation',{...detail,size:bad.packet.length,err:control.err,logs:control.logs})
+ assert.deepEqual(control.err,{InstructionError:[0,{Custom:2724315840}]})
  assert(control.logs.some(line=>line.includes("Program "+token+" invoke [1]")))
  const sim=await simulate(data)
  assert.equal(sim.err,null,JSON.stringify(sim.logs))
  const tx=await broadcast(label,data)
  assert.equal(tx.meta.err,null)
  good.check(Buffer.from(tx.transaction[0],'base64'))
- const logs=tx.meta.logMessages
- report('execution',{...detail,logs,slot:tx.slot})
+ const logs=tx.meta.logMessages??sim.logs
+ report('execution',{...detail,logs,logSource:tx.meta.logMessages?"receipt":"simulation",slot:tx.slot})
  assert(logs.includes('Program '+hook+' invoke [2]'))
  assert(logs.includes('Program '+hook+' success'))
- const balances=rows=>[x,y].map(k=>rows.find(r=>r.accountIndex===good.accounts.findIndex(key=>k.equals(pk(key)))).uiTokenAmount.amount)
- const before=balances(tx.meta.preTokenBalances),after=balances(tx.meta.postTokenBalances)
+ const after=await readBalances(tx.slot)
  assert.deepEqual(before,['1000','0'])
  assert.deepEqual(after,['963','37'])
  report('verified',{label,before,after})
