@@ -59,12 +59,14 @@ jobs:
           }
           try {
            console.log('CHECK version',await http('getVersion'));
-           const options=[{}, {showRewards:false}, {showRewards:true}];
+           while(await http('getSlot',{commitment:'finalized'})<3)await wait();
+ const errors=new Map();
+ const options=[{}, {showRewards:false}, {showRewards:true}];
            const streams=await Promise.all(options.map(extra=>rpcSubscriptions.blockNotifications('all',{commitment:'confirmed',transactionDetails:'ids',...extra}).subscribe({abortSignal:signal})));
            const rows=new Map();
            const readers=streams.map(async(stream,index)=>{
              for await (const {value} of stream){
-               if(value.err) throw Error(JSON.stringify(value.err));
+               if(value.err){console.log('CHECK error',index,String(value.slot),JSON.stringify(value.err));errors.set(value.slot,value.err);continue;}
                if(!value.block)continue;
                const b=value.block;
                if(!rows.has(value.slot))rows.set(value.slot,new Map());
@@ -91,7 +93,8 @@ jobs:
              console.log('CHECK getBlock',String(slot),JSON.stringify(block.transactionIds));
              assert.ok(block.transactionIds.includes(id));
              for(let n=0;n<35&&rows.get(slot)?.size!==3;n++)await wait();
-             const observed=rows.get(slot);
+             assert.equal(errors.has(slot),false);
+   const observed=rows.get(slot);
              console.log('CHECK received',observed?.size,rows.size);
              assert.equal(observed?.size,3);
              for(const [i,b] of observed){
