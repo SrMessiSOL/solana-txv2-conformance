@@ -1,0 +1,13 @@
+CUT legacy false 1 2ucSdpQxv1NUm5EheTYskkDZmJWE55orwJyU9GRTnEGJuzC6qYzKmzkh7qqKjZMY33AC5iZ7jdJh1uN4Qx8RdKtr null {"ok":false,"code":8190003,"msg":"WebSocket connection closed"}
+RETRY legacy false 5 1 [["2ucSdpQxv1NUm5EheTYskkDZmJWE55orwJyU9GRTnEGJuzC6qYzKmzkh7qqKjZMY33AC5iZ7jdJh1uN4Qx8RdKtr",null],["2ucSdpQxv1NUm5EheTYskkDZmJWE55orwJyU9GRTnEGJuzC6qYzKmzkh7qqKjZMY33AC5iZ7jdJh1uN4Qx8RdKtr","finalized"]] {"ok":true}
+CUT legacy true 1 vQBTMnsKgfSsTgkwMfbe6EnMMSqibkopgChhNg6pvUpWyuvDJFFPdtfJontVBo9pwwjCGGxd7iV6YW3mbd97E4V null {"ok":false,"code":8190003,"msg":"WebSocket connection closed"}
+RETRY legacy true 7 1 [["vQBTMnsKgfSsTgkwMfbe6EnMMSqibkopgChhNg6pvUpWyuvDJFFPdtfJontVBo9pwwjCGGxd7iV6YW3mbd97E4V",null],["vQBTMnsKgfSsTgkwMfbe6EnMMSqibkopgChhNg6pvUpWyuvDJFFPdtfJontVBo9pwwjCGGxd7iV6YW3mbd97E4V","finalized"]] {"ok":false,"code":4615026,"custom":1,"index":0,"msg":"Custom program error: #1 (instruction #1)"}
+CUT 0 false 1 5jrzS2DMxF7J4jzi244XmeY8znMDGzy5TWp1wbJ8s5tomMhjBApKtAdvfBXXPX322P5ss8Rv5M7cQV5jKbJJHrLc null {"ok":false,"code":8190003,"msg":"WebSocket connection closed"}
+RETRY 0 false 10 1 [["5jrzS2DMxF7J4jzi244XmeY8znMDGzy5TWp1wbJ8s5tomMhjBApKtAdvfBXXPX322P5ss8Rv5M7cQV5jKbJJHrLc",null],["5jrzS2DMxF7J4jzi244XmeY8znMDGzy5TWp1wbJ8s5tomMhjBApKtAdvfBXXPX322P5ss8Rv5M7cQV5jKbJJHrLc","finalized"]] {"ok":true}
+CUT 0 true 1 SSDjFTfbmH6PCd9TmaVk8L5TYcNTzdWUEmRrhtEZVyPzH9zZUyoED5z7kHNCxU8cMA3ii5Bix2A8Q7QXrpuFQ4L null {"ok":false,"code":8190003,"msg":"WebSocket connection closed"}
+RETRY 0 true 12 1 [["SSDjFTfbmH6PCd9TmaVk8L5TYcNTzdWUEmRrhtEZVyPzH9zZUyoED5z7kHNCxU8cMA3ii5Bix2A8Q7QXrpuFQ4L",null],["SSDjFTfbmH6PCd9TmaVk8L5TYcNTzdWUEmRrhtEZVyPzH9zZUyoED5z7kHNCxU8cMA3ii5Bix2A8Q7QXrpuFQ4L","finalized"]] {"ok":false,"code":4615026,"custom":1,"index":0,"msg":"Custom program error: #1 (instruction #1)"}
+CUT 2 false 1 1a83d234f1c1409d620c24c550c2c6c48c2d569ddd31b2cf47a521f5df38118f null {"ok":false,"code":8190003,"msg":"WebSocket connection closed"}
+RETRY 2 false 15 1 [["1a83d234f1c1409d620c24c550c2c6c48c2d569ddd31b2cf47a521f5df38118f",null],["1a83d234f1c1409d620c24c550c2c6c48c2d569ddd31b2cf47a521f5df38118f","finalized"]] {"ok":true}
+CUT 2 true 1 c691fa6e08b2d417e42e858c92655463221ea57a6c5ee24b8d44ed5e233a5e96 null {"ok":false,"code":8190003,"msg":"WebSocket connection closed"}
+RETRY 2 true 16 1 [["c691fa6e08b2d417e42e858c92655463221ea57a6c5ee24b8d44ed5e233a5e96",null],["c691fa6e08b2d417e42e858c92655463221ea57a6c5ee24b8d44ed5e233a5e96","finalized"]] {"ok":false,"code":4615026,"custom":1,"index":0,"msg":"Custom program error: #1 (instruction #1)"}
+PASS six recovery cases 12 0
