@@ -44,7 +44,7 @@ jobs:
           cd packages/test-tx-v2-e2e
           cat > compare.ts <<'EOF'
           import assert from 'node:assert/strict';
-          import {createTransactionMessage,setTransactionMessageFeePayerSigner,setTransactionMessageLifetimeUsingBlockhash,appendTransactionMessageInstruction,pipe,generateKeyPairSigner, getBase64EncodedWireTransaction, signTransactionMessageWithSigners} from '@solana/kit';
+          import {getSignatureFromTransaction,createTransactionMessage,setTransactionMessageFeePayerSigner,setTransactionMessageLifetimeUsingBlockhash,appendTransactionMessageInstruction,pipe,generateKeyPairSigner, getBase64EncodedWireTransaction, signTransactionMessageWithSigners} from '@solana/kit';
           import {rpc,rpcSubscriptions,generateMlDsa44Signer,createV2TransactionMessage,getTransferSolInstruction} from './src/__tests__/__setup__.ts';
           
           const abortSignal=AbortSignal.timeout(90000);
@@ -82,11 +82,13 @@ jobs:
                await http('requestAirdrop',payer.address,500000000);
                while((await http('getBalance',payer.address,{commitment:'confirmed'})).value===0)await wait();
              }
-             for(let round=0;round<30;round++){
-               const version=['legacy',0,2][(round+Math.floor(round/3))%3];
-               const payer=payers.get(version);
+             const seen=new Set();
+             const cfg={encoding:'base64',maxSupportedTransactionVersion:2,commitment:'confirmed'};
+             for(let round=0;round<12;round++){
                const life=(await rpc.getLatestBlockhash({commitment:'confirmed'}).send()).value;
-               const wires=await Promise.all(Array.from({length:8},async()=>{
+               const batch=await Promise.all(Array.from({length:9},async(_,k)=>{
+                 const version=['legacy',0,2][(round+k)%3];
+                 const payer=payers.get(version);
                  const recipient=await generateKeyPairSigner();
                  const ix=getTransferSolInstruction(payer.address,recipient.address,2000000n);
                  const msg=version===2?await createV2TransactionMessage(payer,[ix]):pipe(
@@ -94,47 +96,60 @@ jobs:
                    m=>setTransactionMessageFeePayerSigner(payer,m),
                    m=>setTransactionMessageLifetimeUsingBlockhash(life,m),
                    m=>appendTransactionMessageInstruction(ix,m));
-                 return getBase64EncodedWireTransaction(await signTransactionMessageWithSigners(msg));
+                 const tx=await signTransactionMessageWithSigners(msg);
+                 const wire=getBase64EncodedWireTransaction(tx);
+                 const id=version===2?getSignatureFromTransaction(tx):Buffer.from(wire,'base64').subarray(1,65).toString('hex');
+                 assert.match(id,version===2?/^[a-f0-9]{64}$/:/^[a-f0-9]{128}$/);
+                 return {version,wire,id};
                }));
-               const ids=await Promise.all(wires.map(wire=>http('sendTransaction',wire,{encoding:'base64',preflightCommitment:'confirmed'})));
-               assert.equal(new Set(ids).size,8);
-               const groups=new Map();
-               await Promise.all(ids.map(async(id,k)=>{
-                 let receipt;
-                 while(!(receipt=await http('getTransaction',id,{encoding:'base64',maxSupportedTransactionVersion:2,commitment:'confirmed'})))await wait();
-                 assert.equal(receipt.meta.err,null);
-                 assert.equal(receipt.transaction[0],wires[k]);
-                 assert.equal(receipt.version,version);
-                 const slot=BigInt(receipt.slot);
-                 if(!groups.has(slot))groups.set(slot,[]);
-                 groups.get(slot).push(version===2?id:Buffer.from(wires[k],'base64').subarray(1,65).toString('hex'));
+               const byWire=new Map(batch.map(t=>[t.wire,t]));
+               const slots=await Promise.all(batch.map(async({wire,id,version})=>{
+                 const sent=await http('sendTransaction',wire,{encoding:'base64',preflightCommitment:'confirmed'});
+                 if(version===2)assert.equal(sent,id);
+                 let r;
+                 while(!(r=await http('getTransaction',id,cfg)))await wait();
+                 assert.equal(r.meta.err,null);
+                 assert.equal(r.version,version);
+                 assert.equal(r.transaction[0],wire);
+                 assert.ok(!seen.has(id)); seen.add(id);
+                 return r.slot;
                }));
-               for(const [slot,ours] of groups){
-                 console.log('CHECK group',version,round,String(slot),ours.length);
-                 
-                 const block=await rpc.getBlock(slot,{commitment:'confirmed',transactionDetails:'ids',rewards:false}).send({abortSignal:signal});
-                 const expected=block.transactionIds;
-                 console.log('CHECK HTTP',String(slot),block.blockhash,JSON.stringify(expected));
+               for(const s of new Set(slots)){
+                 const slot=BigInt(s);
+                 const full=await http('getBlock',s,{...cfg,transactionDetails:'full',rewards:false});
+                 const ordered=full.transactions.map(t=>{
+                   const local=byWire.get(t.transaction[0]);
+                   assert.ok(local,'unexpected wire transaction');
+                   assert.equal(local.version,t.version);
+                   assert.equal(slots[batch.indexOf(local)],s);
+                   return local;
+                 });
+                 assert.equal(ordered.length,slots.filter(x=>x===s).length);
+                 const versions=ordered.map(t=>t.version);
+                 console.log('SAMPLE',s,JSON.stringify(versions));
+                 if(new Set(versions).size!==3)continue;
+                 const expected=ordered.map(t=>t.id);
                  assert.equal(new Set(expected).size,expected.length);
-                 for(const id of ours)assert.ok(expected.includes(id));
+                 const block=await rpc.getBlock(slot,{commitment:'confirmed',transactionDetails:'ids',rewards:false}).send({abortSignal:signal});
+                 assert.equal(block.blockhash,full.blockhash);
+                 assert.deepEqual(block.transactionIds,expected);
                  for(let n=0;n<35&&rows.get(slot)?.size!==3;n++)await wait();
-                 console.log("CHECK priorErrors",String(slot),errors.get(slot)?.size??0);
-                 const observed=rows.get(slot); assert.equal(observed?.size,3);
-                 console.log("CHECK received",String(slot),observed?.size??0);
+                 const observed=rows.get(slot);
+                 assert.equal(observed?.size,3);
                  for(const [i,b] of observed){
-                   console.log('CHECK WS',String(slot),i,JSON.stringify(b.transactionIds));
-                   assert.equal(b.blockhash,block.blockhash);
+                   assert.equal(b.blockhash,full.blockhash);
                    assert.deepEqual(b.transactionIds,expected);
                    assert.equal('signatures' in b||'transactions' in b,false);
                    assert.equal('rewards' in b,i===2);
                    if(i===2)assert.ok(Array.isArray(b.rewards));
                  }
+                 console.log('MIXED',s,expected.length,errors.get(slot)?.size??0,full.blockhash,JSON.stringify(expected));
                  blocks++;
-                 covered+=ours.length;
+                 covered+=expected.length;
                }
              }
-             assert.ok(blocks>0,'No multi-transaction block observed');
-             console.log('CHECK PASS ordered IDs',blocks,covered);
+             assert.ok(blocks>=3,'Need at least three mixed slots');
+             console.log('PASS mixed',blocks,covered,seen.size);
            };
            await Promise.race([run(),...readers.map(p=>p.then(()=>{throw Error('subscription ended')}))]);
           } finally {ac.abort()}
