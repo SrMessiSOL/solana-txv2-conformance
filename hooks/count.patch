@@ -1,0 +1,31 @@
+diff --git a/program/src/processor.rs b/program/src/processor.rs
+--- a/program/src/processor.rs
++++ b/program/src/processor.rs
+@@ -66,6 +66,27 @@
+         program_id,
+         &data,
+     )?;
++    // Test-only accumulator. The first extra account is the authority-derived
++    // PDA. The second is a writable account referenced by the validation list.
++    let _resolved = next_account_info(account_info_iter)?;
++    let counter = next_account_info(account_info_iter)?;
++    if counter.owner != program_id || !counter.is_writable || counter.data_len() != 48 {
++        return Err(ProgramError::InvalidAccountData);
++    }
++    let mut state = counter.try_borrow_mut_data()?;
++    if state[..32] == [0; 32] {
++        state[..32].copy_from_slice(mint_info.key.as_ref());
++    }
++    if state[..32] != mint_info.key.to_bytes() {
++        return Err(ProgramError::InvalidAccountData);
++    }
++    for (field, delta) in state[32..].chunks_exact_mut(8).zip([1u64, amount]) {
++        let mut buf = [0u8; 8];
++        buf.copy_from_slice(field);
++        let next = u64::from_le_bytes(buf).checked_add(delta)
++            .ok_or(ProgramError::ArithmeticOverflow)?;
++        field.copy_from_slice(&next.to_le_bytes());
++    }
+ 
+     Ok(())
+ }
