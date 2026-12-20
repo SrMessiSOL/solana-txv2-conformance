@@ -44,10 +44,10 @@ jobs:
           cd packages/test-tx-v2-e2e
           cat > compare.ts <<'EOF'
           import assert from 'node:assert/strict';
-          import {generateKeyPairSigner, getBase64EncodedWireTransaction, signTransactionMessageWithSigners} from '@solana/kit';
+          import {createTransactionMessage,setTransactionMessageFeePayerSigner,setTransactionMessageLifetimeUsingBlockhash,appendTransactionMessageInstruction,pipe,generateKeyPairSigner, getBase64EncodedWireTransaction, signTransactionMessageWithSigners} from '@solana/kit';
           import {rpc,rpcSubscriptions,generateMlDsa44Signer,createV2TransactionMessage,getTransferSolInstruction} from './src/__tests__/__setup__.ts';
           
-          const abortSignal=AbortSignal.timeout(60000);
+          const abortSignal=AbortSignal.timeout(90000);
           const ac=new AbortController();
           const signal=AbortSignal.any([abortSignal,ac.signal]);
           const wait=()=>new Promise(r=>setTimeout(r,300));
@@ -68,21 +68,32 @@ jobs:
              for await (const {value} of stream){
                if(value.err){console.log('CHECK error',index,String(value.slot),JSON.stringify(value.err));if(!errors.has(value.slot))errors.set(value.slot,new Set());errors.get(value.slot).add(index);continue;}
                if(!value.block)continue;
-               const b=value.block;
+               const b=value.block; console.log('EVENT',String(value.slot),index,b.blockhash);
                if(!rows.has(value.slot))rows.set(value.slot,new Map());
                rows.get(value.slot).set(index,b);
              }
            });
            const run=async()=>{
-             const payer=await generateMlDsa44Signer();
-             const recipient=await generateKeyPairSigner();
-             const faucet=await http('requestAirdrop',payer.address,100000000);
-             while((await http('getBalance',payer.address,{commitment:'confirmed'})).value===0)await wait();
              let blocks=0, covered=0;
-             for(let round=0;round<3;round++){
+             const payers=new Map();
+             for(const version of ['legacy',0,2]){
+               const payer=version===2?await generateMlDsa44Signer():await generateKeyPairSigner();
+               payers.set(version,payer);
+               await http('requestAirdrop',payer.address,500000000);
+               while((await http('getBalance',payer.address,{commitment:'confirmed'})).value===0)await wait();
+             }
+             for(let round=0;round<30;round++){
+               const version=['legacy',0,2][(round+Math.floor(round/3))%3];
+               const payer=payers.get(version);
+               const life=(await rpc.getLatestBlockhash({commitment:'confirmed'}).send()).value;
                const wires=await Promise.all(Array.from({length:8},async()=>{
                  const recipient=await generateKeyPairSigner();
-                 const msg=await createV2TransactionMessage(payer,[getTransferSolInstruction(payer.address,recipient.address,2000000n)]);
+                 const ix=getTransferSolInstruction(payer.address,recipient.address,2000000n);
+                 const msg=version===2?await createV2TransactionMessage(payer,[ix]):pipe(
+                   createTransactionMessage({version}),
+                   m=>setTransactionMessageFeePayerSigner(payer,m),
+                   m=>setTransactionMessageLifetimeUsingBlockhash(life,m),
+                   m=>appendTransactionMessageInstruction(ix,m));
                  return getBase64EncodedWireTransaction(await signTransactionMessageWithSigners(msg));
                }));
                const ids=await Promise.all(wires.map(wire=>http('sendTransaction',wire,{encoding:'base64',preflightCommitment:'confirmed'})));
@@ -93,14 +104,14 @@ jobs:
                  while(!(receipt=await http('getTransaction',id,{encoding:'base64',maxSupportedTransactionVersion:2,commitment:'confirmed'})))await wait();
                  assert.equal(receipt.meta.err,null);
                  assert.equal(receipt.transaction[0],wires[k]);
-                 assert.equal(receipt.version,2);
+                 assert.equal(receipt.version,version);
                  const slot=BigInt(receipt.slot);
                  if(!groups.has(slot))groups.set(slot,[]);
                  groups.get(slot).push(id);
                }));
                for(const [slot,ours] of groups){
-                 console.log('CHECK group',round,String(slot),ours.length);
-                 if(ours.length<2)continue;
+                 console.log('CHECK group',version,round,String(slot),ours.length);
+                 
                  const block=await rpc.getBlock(slot,{commitment:'confirmed',transactionDetails:'ids',rewards:false}).send({abortSignal:signal});
                  const expected=block.transactionIds;
                  console.log('CHECK HTTP',String(slot),block.blockhash,JSON.stringify(expected));
@@ -108,7 +119,7 @@ jobs:
                  for(const id of ours)assert.ok(expected.includes(id));
                  for(let n=0;n<35&&rows.get(slot)?.size!==3;n++)await wait();
                  console.log("CHECK priorErrors",String(slot),errors.get(slot)?.size??0);
-                 const observed=rows.get(slot);
+                 const observed=rows.get(slot); assert.equal(observed?.size,3);
                  console.log("CHECK received",String(slot),observed?.size??0);
                  for(const [i,b] of observed){
                    console.log('CHECK WS',String(slot),i,JSON.stringify(b.transactionIds));
