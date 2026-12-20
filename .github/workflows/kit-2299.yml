@@ -33,13 +33,19 @@ jobs:
               it.each(['timeout', 'abort'] as const)('forwards the hex ID and cancels both RPC paths on %s', async mode => {
                   expect.assertions(5);
                   const controller = new AbortController();
-                  const started = Promise.withResolvers<void>();
-                  const timeout = Promise.withResolvers<never>();
+                  let signalStarted!: () => void;
+                  const started = new Promise<void>(resolve => {
+                      signalStarted = resolve;
+                  });
+                  let rejectTimeout!: (reason: Error) => void;
+                  const timeout = new Promise<never>((_, reject) => {
+                      rejectTimeout = reject;
+                  });
                   const subscribe = jest.fn().mockResolvedValue({
                       [Symbol.asyncIterator]: jest.fn().mockReturnValue({ next: () => new Promise(() => { /* pending */ }) }),
                   });
-                  const send = jest.fn().mockImplementation(({ abortSignal }) => {
-                      started.resolve();
+                  const send = jest.fn().mockImplementation(({ abortSignal }: { abortSignal: AbortSignal }) => {
+                      signalStarted();
                       return new Promise((_, reject) => {
                           abortSignal.addEventListener('abort', () => reject(abortSignal.reason), { once: true });
                       });
@@ -54,15 +60,15 @@ jobs:
                       abortSignal: controller.signal,
                       commitment: 'confirmed',
                       getRecentSignatureConfirmationPromise,
-                      getTimeoutPromise: () => timeout.promise,
+                      getTimeoutPromise: () => timeout,
                       signature,
                   });
-                  await started.promise;
+                  await started;
                   expect(signatureNotifications).toHaveBeenCalledWith(signature, { commitment: 'confirmed' });
                   expect(getSignatureStatuses).toHaveBeenCalledWith([signature]);
                   if (mode === 'timeout') {
                       const error = new Error('confirmation timed out');
-                      timeout.reject(error);
+                      rejectTimeout(error);
                       await expect(confirmation).rejects.toBe(error);
                   } else {
                       controller.abort();
@@ -78,10 +84,11 @@ jobs:
         run: |
           pnpm exec prettier --write src/__tests__/transaction-id-test.ts
           pnpm test:unit:node --runInBand
-          pnpm test:typecheck
-          pnpm exec eslint src/__tests__/transaction-id-test.ts
           git add src
           git diff --cached > ../../kit-2299.patch
+          cat ../../kit-2299.patch
+          pnpm test:typecheck
+          pnpm exec eslint src/__tests__/transaction-id-test.ts
       - uses: actions/upload-artifact@v4
         with:
           name: kit-2299
