@@ -86,11 +86,13 @@ jobs:
              const cfg={encoding:'base64',maxSupportedTransactionVersion:2,commitment:'confirmed'};
              for(let round=0;round<12;round++){
                const life=(await rpc.getLatestBlockhash({commitment:'confirmed'}).send()).value;
-               const batch=await Promise.all(Array.from({length:9},async(_,k)=>{
+               const batch=await Promise.all(Array.from({length:12},async(_,k)=>{
                  const version=['legacy',0,2][(round+k)%3];
                  const payer=payers.get(version);
                  const recipient=await generateKeyPairSigner();
-                 const ix=getTransferSolInstruction(payer.address,recipient.address,2000000n);
+                 const fail=(k+round)%2===1;
+                 const err=fail?{InstructionError:[0,{Custom:1}]}:null;
+                 const ix=getTransferSolInstruction(payer.address,recipient.address,fail?1000000000n:2000000n);
                  const msg=version===2?await createV2TransactionMessage(payer,[ix]):pipe(
                    createTransactionMessage({version}),
                    m=>setTransactionMessageFeePayerSigner(payer,m),
@@ -100,15 +102,15 @@ jobs:
                  const wire=getBase64EncodedWireTransaction(tx);
                  const id=version===2?getSignatureFromTransaction(tx):Buffer.from(wire,'base64').subarray(1,65).toString('hex');
                  assert.match(id,version===2?/^[a-f0-9]{64}$/:/^[a-f0-9]{128}$/);
-                 return {version,wire,id};
+                 return {version,wire,id,err};
                }));
                const byWire=new Map(batch.map(t=>[t.wire,t]));
-               const slots=await Promise.all(batch.map(async({wire,id,version})=>{
-                 const sent=await http('sendTransaction',wire,{encoding:'base64',preflightCommitment:'confirmed'});
+               const slots=await Promise.all(batch.map(async({wire,id,version,err})=>{
+                 const sent=await http('sendTransaction',wire,{skipPreflight:true,encoding:'base64',preflightCommitment:'confirmed'});
                  if(version===2)assert.equal(sent,id);
                  let r;
                  while(!(r=await http('getTransaction',id,cfg)))await wait();
-                 assert.equal(r.meta.err,null);
+                 assert.deepEqual(r.meta.err,err);
                  assert.equal(r.version,version);
                  assert.equal(r.transaction[0],wire);
                  assert.ok(!seen.has(id)); seen.add(id);
@@ -121,13 +123,16 @@ jobs:
                    const local=byWire.get(t.transaction[0]);
                    assert.ok(local,'unexpected wire transaction');
                    assert.equal(local.version,t.version);
+                   assert.deepEqual(t.meta.err,local.err);
                    assert.equal(slots[batch.indexOf(local)],s);
                    return local;
                  });
                  assert.equal(ordered.length,slots.filter(x=>x===s).length);
                  const versions=ordered.map(t=>t.version);
                  console.log('SAMPLE',s,JSON.stringify(versions));
-                 if(new Set(versions).size!==3)continue;
+                 const outcomes=ordered.map(t=>String(t.version)+(t.err?'-failed':'-ok'));
+                 console.log('OUTCOMES',s,JSON.stringify(outcomes));
+                 if(new Set(outcomes).size!==6)continue;
                  const expected=ordered.map(t=>t.id);
                  assert.equal(new Set(expected).size,expected.length);
                  const block=await rpc.getBlock(slot,{commitment:'confirmed',transactionDetails:'ids',rewards:false}).send({abortSignal:signal});
@@ -149,7 +154,7 @@ jobs:
                }
              }
              assert.ok(blocks>=3,'Need at least three mixed slots');
-             console.log('PASS mixed',blocks,covered,seen.size);
+             console.log('PASS mixed outcomes',blocks,covered,seen.size);
            };
            await Promise.race([run(),...readers.map(p=>p.then(()=>{throw Error('subscription ended')}))]);
           } finally {ac.abort()}
