@@ -107,7 +107,7 @@ jobs:
                  assert.equal(receipt.version,version);
                  const slot=BigInt(receipt.slot);
                  if(!groups.has(slot))groups.set(slot,[]);
-                 groups.get(slot).push(id);
+                 groups.get(slot).push(version===2?id:Buffer.from(wires[k],'base64').subarray(1,65).toString('hex'));
                }));
                for(const [slot,ours] of groups){
                  console.log('CHECK group',version,round,String(slot),ours.length);
