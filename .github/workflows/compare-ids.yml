@@ -58,7 +58,7 @@ jobs:
             return j.result;
           }
           import net from 'node:net';
-          import {createRecentSignatureConfirmationPromiseFactory} from '../transaction-confirmation/src/index.ts';
+          import {createRecentSignatureConfirmationPromiseFactory} from '../transaction-confirmation/dist/index.node.mjs';
           import {createSolanaRpcSubscriptions} from '@solana/kit';
           const sockets=new Set();
           let offline=false,connections=0,blocked=0;
