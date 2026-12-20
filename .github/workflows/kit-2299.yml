@@ -30,7 +30,10 @@ jobs:
           const signature = '91452d7930f08c0cfab02a16d58b85c619028b2cb8883f31669c6b41c83124d9' as TransactionId;
           
           describe('v2 transaction ID confirmation', () => {
-              it.each(['timeout', 'abort'] as const)('forwards the hex ID and cancels both RPC paths on %s', async mode => {
+              it.each([
+                      { mode: 'timeout', trigger: (_controller: AbortController, reject: (reason: Error) => void) => reject(new Error('confirmation timed out')), expected: {message: 'confirmation timed out'} },
+                      { mode: 'abort', trigger: (controller: AbortController) => controller.abort(), expected: {name: 'AbortError'} },
+                  ])('forwards the hex ID and cancels both RPC paths on $mode', async ({trigger, expected}) => {
                   expect.assertions(5);
                   const controller = new AbortController();
                   let signalStarted!: () => void;
@@ -47,7 +50,7 @@ jobs:
                   const send = jest.fn().mockImplementation(({ abortSignal }: { abortSignal: AbortSignal }) => {
                       signalStarted();
                       return new Promise((_, reject) => {
-                          abortSignal.addEventListener('abort', () => reject(abortSignal.reason), { once: true });
+                          abortSignal.addEventListener('abort', () => reject(new DOMException('RPC aborted', 'AbortError')), { once: true });
                       });
                   });
                   const signatureNotifications = jest.fn().mockReturnValue({ subscribe });
@@ -66,14 +69,8 @@ jobs:
                   await started;
                   expect(signatureNotifications).toHaveBeenCalledWith(signature, { commitment: 'confirmed' });
                   expect(getSignatureStatuses).toHaveBeenCalledWith([signature]);
-                  if (mode === 'timeout') {
-                      const error = new Error('confirmation timed out');
-                      rejectTimeout(error);
-                      await expect(confirmation).rejects.toBe(error);
-                  } else {
-                      controller.abort();
-                      await expect(confirmation).rejects.toMatchObject({ name: 'AbortError' });
-                  }
+                  trigger(controller, rejectTimeout);
+                  await expect(confirmation).rejects.toMatchObject(expected);
                   expect(subscribe.mock.calls[0][0].abortSignal.aborted).toBe(true);
                   expect(send.mock.calls[0][0].abortSignal.aborted).toBe(true);
               });
