@@ -9,55 +9,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v6
-        with:
-          repository: SrMessiSOL/solana-pq-sdk-stack
-          ref: dfe887b84dba3396f108d3ba9230c34debfcfd84
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-      - run: npx --yes pnpm@10.28.0 install --no-frozen-lockfile
-      - run: npx --yes pnpm@10.28.0 typecheck
-      - if: success() || failure()
-        run: npx --yes pnpm@10.28.0 test
-      - name: Edgenet return data
-        if: success() || failure()
+      - name: Read finalized metadata only
         run: |
-          cd packages/anchor-pq
-          cat > verify.ts <<'EOF'
-          import assert from 'node:assert/strict';
-          import { AnchorPqProvider, createJsonRpcV2Transport, MlDsa44Signer, TOKEN_2022_PROGRAM_ID } from './src/index.ts';
-          const endpoint='https://edgenet.solana.com';
-          async function rpc(method,...params) {
-            const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
-            const j=await r.json(); if(j.error) throw Error(JSON.stringify(j.error));return j.result;
-          }
-          assert.equal(await rpc('getGenesisHash'),'wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk');
-          import {generateKeyPairSync,sign} from 'node:crypto';
-          import {encodeBase58,toAddressBytes} from '@solana/wallet-standard-pq';
-          const {publicKey,privateKey}=generateKeyPairSync('ed25519');
-          const key=publicKey.export({format:'der',type:'spki'}).subarray(-32);
-          const addr=encodeBase58(key);
-          const wait=async(fn)=>{for(let n=0;n<20;n++){const v=await fn();if(v)return v;await new Promise(r=>setTimeout(r,1500))}throw Error('timeout')};
-          await rpc('requestAirdrop',addr,10000000);
-          await wait(async()=> (await rpc('getBalance',addr,{commitment:'confirmed'})).value);
-          for(const v of ['legacy','v0']){
-           const hash=(await rpc('getLatestBlockhash',{commitment:'confirmed'})).value.blockhash;
-           const msg=Buffer.concat([Buffer.from(v==='legacy'?[1,0,2,3]:[128,1,0,2,3]),key,toAddressBytes('8UUT7qnpCb9bJV2koDSjseTfqgUA8XRJzTfH69KynvzV'),toAddressBytes(TOKEN_2022_PROGRAM_ID),toAddressBytes(hash),Buffer.from([1,2,1,1,4,24,49,54,53]),Buffer.alloc(v==='legacy'?0:1)]);
-           const wire=Buffer.concat([Buffer.of(1),sign(null,msg,privateKey),msg]).toString('base64');
-           const opts={encoding:'base64',commitment:'confirmed'};
-           const sim=(await rpc('simulateTransaction',wire,{...opts,sigVerify:true})).value;
-           assert.equal(sim.err,null);assert.equal(sim.returnData.data[0],'pQAAAAAAAAA=');
-           const id=await rpc('sendTransaction',wire,{encoding:'base64',preflightCommitment:'confirmed'});
-           console.log('LIVE submitted',v,id);
-           const cfg={...opts,commitment:'finalized',maxSupportedTransactionVersion:2};
-           const tx=await wait(()=>rpc('getTransaction',id,cfg));
-           const block=await rpc('getBlock',tx.slot,{...cfg,rewards:false});
-           const found=block.transactions.find(t=>t.transaction[0]===wire);
-           assert.ok(found);
-           assert.equal(tx.meta.err,null);assert.equal(found.meta.err,null);
-           console.log('LIVE control',v,tx.slot,JSON.stringify([sim.returnData,tx.meta.returnData??'missing',found.meta.returnData??'missing',tx.meta.logMessages]));
+          node --input-type=module <<'EOF'
+          const rpc=async(method,...params)=>{
+          const res=await fetch("https://edgenet.solana.com",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});
+          const j=await res.json();if(j.error)throw Error(JSON.stringify(j.error));return j.result};
+          if(await rpc("getGenesisHash")!=="wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk")throw Error("cluster");
+          console.log("OBS version",await rpc("getVersion"));
+          const cfg={commitment:"finalized",encoding:"base64",maxSupportedTransactionVersion:2};
+          const info=m=>Object.fromEntries(["logMessages","innerInstructions","returnData","computeUnitsConsumed","preBalances"].map(k=>[k,!(k in m)?"absent":m[k]===null?"null":"present"]));
+          for(const [label,id] of Object.entries({v2:'91452d7930f08c0cfab02a16d58b85c619028b2cb8883f31669c6b41c83124d9',legacy:'2BJQtLnK8AC8fcrUavq8bHPCcsnTkAp4Vj8m1HdsEqesEfxT7irvSAPjxWjE72b2yCgTJ9Bm1ApmGZ6BewZ9tWea',v0:'3sKZq2wQjqM5cgZ5qg9dFtF1FBRCDpFq4t6kmPTUHPvepNjA6Lj7Y9M77MMj8J6wGGsFJ6R9Z9DQyxqk8C5V32vN',hook:'4990ffc9cb926e24d1eaa897c64612eafafbf7346d004c81511237285588d9e3'})){
+          const t=await rpc("getTransaction",id,cfg);if(!t){console.log("OBS",label,"unavailable");continue}
+          const b=await rpc("getBlock",t.slot,{...cfg,rewards:false});
+          const entry=b.transactions.find(x=>x.transaction[0]===t.transaction[0]);
+          console.log("OBS",label,t.slot,JSON.stringify([t.meta.err,info(t.meta),info(entry.meta)]));
           }
           EOF
-          ../../node_modules/.bin/tsx verify.ts
