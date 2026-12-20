@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: SrMessiSOL/kit
-          ref: 5054332d6ce1c163ff506e7d38ac5376ed90cb12
+          ref: f34fac561503124f789be92c39e0e8ffa6071e1d
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
@@ -22,7 +22,9 @@ jobs:
       - working-directory: packages/rpc-subscriptions-api
         run: |
           pnpm test:typecheck
-          pnpm test:unit:node --runInBand
+
           pnpm exec eslint src/block-notifications.ts src/__typetests__/block-notifications-typetest.ts
           pnpm exec prettier --write src/block-notifications.ts src/__typetests__/block-notifications-typetest.ts
           git diff --exit-code
+      - run: pnpm test:setup
+      - run: pnpm --filter @solana/rpc-subscriptions-api test:unit:node --runInBand
