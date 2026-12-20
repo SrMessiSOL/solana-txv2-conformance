@@ -79,6 +79,7 @@ jobs:
       - run: pnpm exec turbo run compile:js compile:typedefs --filter=@solana/transaction-confirmation... --concurrency=3
       - working-directory: packages/transaction-confirmation
         run: |
+          pnpm exec eslint --fix src/__tests__/transaction-id-test.ts
           pnpm exec prettier --write src/__tests__/transaction-id-test.ts
           pnpm test:unit:node --runInBand
           git add src
