@@ -34,15 +34,30 @@ jobs:
             const j=await r.json(); if(j.error) throw Error(JSON.stringify(j.error));return j.result;
           }
           assert.equal(await rpc('getGenesisHash'),'wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk');
-          const id='91452d7930f08c0cfab02a16d58b85c619028b2cb8883f31669c6b41c83124d9';
-          for(const encoding of ['base64','json','jsonParsed']){
-           const config={encoding,maxSupportedTransactionVersion:2,commitment:'finalized'};
-           const tx=await rpc('getTransaction',id,config);
-           if(!tx){console.log('LIVE unavailable');continue}
-           const block=await rpc('getBlock',tx.slot,{...config,rewards:false});
-           const found=block.transactions.find(t=>t.transactionId===id||JSON.stringify(t.transaction)===JSON.stringify(tx.transaction));
+          import {generateKeyPairSync,sign} from 'node:crypto';
+          import {encodeBase58,toAddressBytes} from '@solana/wallet-standard-pq';
+          const {publicKey,privateKey}=generateKeyPairSync('ed25519');
+          const key=publicKey.export({format:'der',type:'spki'}).subarray(-32);
+          const addr=encodeBase58(key);
+          const wait=async(fn)=>{for(let n=0;n<20;n++){const v=await fn();if(v)return v;await new Promise(r=>setTimeout(r,1500))}throw Error('timeout')};
+          await rpc('requestAirdrop',addr,10000000);
+          await wait(async()=> (await rpc('getBalance',addr,{commitment:'confirmed'})).value);
+          for(const v of ['legacy','v0']){
+           const hash=(await rpc('getLatestBlockhash',{commitment:'confirmed'})).value.blockhash;
+           const msg=Buffer.concat([Buffer.from(v==='legacy'?[1,0,2,3]:[128,1,0,2,3]),key,toAddressBytes('8UUT7qnpCb9bJV2koDSjseTfqgUA8XRJzTfH69KynvzV'),toAddressBytes(TOKEN_2022_PROGRAM_ID),toAddressBytes(hash),Buffer.from([1,2,1,1,4,24,49,54,53]),Buffer.alloc(v==='legacy'?0:1)]);
+           const wire=Buffer.concat([Buffer.of(1),sign(null,msg,privateKey),msg]).toString('base64');
+           const opts={encoding:'base64',commitment:'confirmed'};
+           const sim=(await rpc('simulateTransaction',wire,{...opts,sigVerify:true})).value;
+           assert.equal(sim.err,null);assert.equal(sim.returnData.data[0],'pQAAAAAAAAA=');
+           const id=await rpc('sendTransaction',wire,{encoding:'base64',preflightCommitment:'confirmed'});
+           console.log('LIVE submitted',v,id);
+           const cfg={...opts,commitment:'finalized',maxSupportedTransactionVersion:2};
+           const tx=await wait(()=>rpc('getTransaction',id,cfg));
+           const block=await rpc('getBlock',tx.slot,{...cfg,rewards:false});
+           const found=block.transactions.find(t=>t.transaction[0]===wire);
            assert.ok(found);
-           for(const [method,m] of [['tx',tx.meta],['block',found.meta]]) console.log('LIVE',encoding,method,tx.slot,JSON.stringify({err:m.err,returnData:m.returnData??'missing',logs:m.logMessages}));
+           assert.equal(tx.meta.err,null);assert.equal(found.meta.err,null);
+           console.log('LIVE control',v,tx.slot,JSON.stringify([sim.returnData,tx.meta.returnData??'missing',found.meta.returnData??'missing',tx.meta.logMessages]));
           }
           EOF
           ../../node_modules/.bin/tsx verify.ts
