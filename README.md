@@ -1,8 +1,45 @@
 # Solana TxV2 conformance
 
+[![Local regression checks](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/workflows/conformance.yml/badge.svg?branch=main)](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/workflows/conformance.yml) · [Reproduce the tests](suite/README.md) · [Latest runs](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/workflows/conformance.yml) · [Epoch receipts](results/epoch-102-104.jsonl)
+
+Independent checks of Solana transaction IDs, confirmation recovery and Token-2022 fees. The badge tracks CI on main. The tables below describe **recorded runs from December 19–20, 2026**. They do not report current cluster availability.
+
+## Local Agave · compatibility matrix
+
+| Check | Legacy | v0 | TxV2 · ML-DSA-44 | Evidence |
+| --- | --- | --- | --- | --- |
+| Ordered IDs in single-version blocks | 80 passed | 80 passed | 80 passed | [32 blocks](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50682606572) |
+| Ordered IDs in mixed blocks | 32 passed | 31 passed | 36 passed | [12 blocks](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50684332945) |
+| Execution status by ID | 24 ok / 24 expected failures | 24 ok / 24 expected failures | 24 ok / 24 expected failures | [144 receipts](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50692941228) |
+| Explicit confirmation retry after socket loss | 2/2 | 2/2 | 2/2 | [6 cases](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50696243598) |
+
+**Ordering.** The mixed success run checked 99 of 108 transactions in blocks containing all three versions. The mixed outcome run checked 129 of 144 transactions in 11 blocks containing both outcomes for every version. All 44 comparisons in that run matched the full block's hash and ID order. Execution errors were checked via full blocks and individual receipts. ID-only responses carry no execution status.
+
+**Recovery.** Nine of those 11 blocks produced transient WebSocket errors before delivery. The separate disconnect test verified explicit retries using the same client after a successful or failed transaction landed during an outage. Automatic recovery remains outside this test.
+
+## Public Edgenet · observed behavior
+
+| Experiment | Observation | Evidence |
+| --- | --- | --- |
+| Token-2022 fee transition · epochs 102–104 | Ed25519 and ML-DSA-44 matched in four paired cases, including expected fee mismatches | [8 receipts](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50536333823) |
+| ID-only block requests · Dec 20, 20:26 UTC | Endpoint rejected `ids` over HTTP and WebSocket with -32602. Local results do not establish public support. | [Probe](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50675746363) · [Details](https://github.com/0xNyk/kit/pull/2#issuecomment-7893995624) |
+
+## Run the checks
+
+```sh
+node suite/check.mjs
+```
+
+Node 24 verifies archived evidence offline. For fresh mixed-block and retry tests, see the [integration guide](suite/README.md). The separate epoch workflow submits transactions to public Edgenet and is not part of the local regression suite.
+
+---
+
+## Token-2022 epoch experiment
+
+
 Does a Token-2022 transfer signed before a scheduled fee change behave the same with Ed25519 and ML-DSA-44 after the new rate takes effect? This independent Edgenet experiment compares native V2 transactions with a single typed signer. The same signer pays the network fee, controls the durable nonce and owns the source account.
 
-## Results · 19 December 2026
+### Results · 19 December 2026
 
 [Run 50536333823](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50536333823) · [Observations and signed packet hashes](results/epoch-102-104.jsonl) · [Test mint](https://explorer.solana.com/address/7auCxPXPyLHp9gzbwWRttL69adiNrXCXwavSaMM8nYrH?cluster=edgenet)
 
@@ -21,7 +58,7 @@ Both schemes produced the same ledger effects in all four paired cases. Signing 
 
 All eight packet hashes matched. Each transaction advanced its own nonce and cost 5,000 test lamports, including both confirmed failures. Both locked10 packets simulated successfully before activation and failed afterward. Both locked50 packets did the reverse. A durable nonce kept the authorization usable, but did not preserve the fee quote. These results cover one mint and one epoch transition.
 
-## Design
+### Design
 
 A disposable mint with zero decimals starts at 100 basis points and schedules 500 basis points for epoch E+2. Both rates are below the configured maximum fee on a 1,000-unit payment. Each signing scheme gets its own funded source and destination, plus four separate nonce accounts. All eight transfers are signed under the old schedule. No private key or pending signed transaction is uploaded. The public pre-activation artifact contains SHA-256 fingerprints and observations. The prepare process exits before the wait. The finish process reads only the saved packets and verifies their hashes.
 
@@ -34,7 +71,7 @@ A disposable mint with zero decimals starts at 100 basis points and schedules 50
 
 The old fee should result in Token-2022 FeeMismatch (custom error 32, instruction index 1) after activation. A preflight rejection alone cannot test the ledger effects of failed execution. Only this deliberately mismatched test case is sent after observing the exact expected simulation error. The runner checks for the expected confirmed error, unchanged token balances, an advanced nonce and a network fee paid in lamports. It also verifies every confirmed wire packet against its signed bytes.
 
-## Reproduction
+### Reproduction
 
 Select **Actions → Epoch boundary → Run workflow**. Changes to the runner or workflow on main also start the experiment. The workflow uses Node 24, public Edgenet RPC and faucet tokens. No credentials or mainnet assets are required. A run can take two epochs. The genesis hash is pinned so a cluster reset requires review.
 
@@ -44,7 +81,7 @@ The runner executes `node epoch.mjs prepare`, `node epoch.mjs observe` and `node
 
 This is a functional comparison of one schedule, mint and cluster build. It does not measure performance distributions or establish security properties.
 
-## Historical RPC comparison
+### Historical RPC comparison
 
 [Run 50542712043](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50542712043) · [Observations](results/rpc-50542712043.json)
 
