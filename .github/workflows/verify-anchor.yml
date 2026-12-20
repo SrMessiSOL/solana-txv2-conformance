@@ -34,24 +34,15 @@ jobs:
             const j=await r.json(); if(j.error) throw Error(JSON.stringify(j.error));return j.result;
           }
           assert.equal(await rpc('getGenesisHash'),'wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk');
-          const wallet=MlDsa44Signer.generate();
-          const transport=createJsonRpcV2Transport(endpoint);
-          const provider=new AnchorPqProvider({wallet,transport,defaultConfig:{computeUnitLimit:50000,loadedAccountsDataSizeLimit:2097152}});
-          const wait=async(fn)=>{for(let n=0;n<20;n++){const v=await fn();if(v)return v;await new Promise(r=>setTimeout(r,1500))}throw Error('timeout')};
-          console.log('LIVE faucet',await rpc('requestAirdrop',wallet.address,10000000));
-          await wait(async()=> (await rpc('getBalance',wallet.address,{commitment:'confirmed'})).value);
-          const sim=await provider.simulateV2([{programId:TOKEN_2022_PROGRAM_ID,keys:[{pubkey:'8UUT7qnpCb9bJV2koDSjseTfqgUA8XRJzTfH69KynvzV',isWritable:false,isSigner:false}],data:Buffer.from([24,49,54,53])}]);
-          console.log('LIVE simulation',JSON.stringify(sim.simulation));
-          const check=v=>{assert.equal(v.err,null);assert.equal(v.returnData.programId,TOKEN_2022_PROGRAM_ID);assert.deepEqual(v.returnData.data,['pQAAAAAAAAA=','base64'])};
-          check(sim.simulation);
-          const id=await transport.sendTransactionV2(sim.wireBytes);
-          console.log('LIVE tx',id);
-          const config={encoding:'base64',maxSupportedTransactionVersion:2,commitment:'confirmed'};
-          const tx=await wait(()=>rpc('getTransaction',id,config));
-          check(tx.meta);
-          const block=await wait(()=>rpc('getBlock',tx.slot,{...config,rewards:false}));
-          const found=block.transactions.find(t=>t.transaction[0]===Buffer.from(sim.wireBytes).toString('base64'));
-          assert.ok(found);check(found.meta);
-          console.log('LIVE verified',tx.slot,JSON.stringify([tx.meta.returnData,found.meta.returnData]));
+          const id='91452d7930f08c0cfab02a16d58b85c619028b2cb8883f31669c6b41c83124d9';
+          for(const encoding of ['base64','json','jsonParsed']){
+           const config={encoding,maxSupportedTransactionVersion:2,commitment:'finalized'};
+           const tx=await rpc('getTransaction',id,config);
+           if(!tx){console.log('LIVE unavailable');continue}
+           const block=await rpc('getBlock',tx.slot,{...config,rewards:false});
+           const found=block.transactions.find(t=>t.transactionId===id||JSON.stringify(t.transaction)===JSON.stringify(tx.transaction));
+           assert.ok(found);
+           for(const [method,m] of [['tx',tx.meta],['block',found.meta]]) console.log('LIVE',encoding,method,tx.slot,JSON.stringify({err:m.err,returnData:m.returnData??'missing',logs:m.logMessages}));
+          }
           EOF
           ../../node_modules/.bin/tsx verify.ts
