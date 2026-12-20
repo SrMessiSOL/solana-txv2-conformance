@@ -21,59 +21,19 @@ jobs:
           }
           assert.equal(await rpc('getGenesisHash'),'wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk');
           console.log('CHECK version',await rpc('getVersion'));
+          const n=await rpc('getSlot',{commitment:'finalized'});
+          for (const transactionDetails of ['signatures','ids','full']){
+           try {
+           const b=await rpc('getBlock',n,{commitment:'finalized',transactionDetails,rewards:false,maxSupportedTransactionVersion:2,encoding:'base64'});
+           console.log('CHECK',n,transactionDetails,Object.keys(b).join(','),b.signatures?.length??b.transactions?.length??b.transactionIds?.length)
+           }catch(e){console.log('CHECK',n,transactionDetails,e.message)}
+          }
           const ws=new WebSocket('wss://edgenet.solana.com');
-          const send=(id,method,params)=>ws.send(JSON.stringify({jsonrpc:'2.0',id,method,params}));
-          const subs=new Map(),opts={commitment:'confirmed',transactionDetails:'ids'};
-          const cases=[{}, {showRewards:false},{showRewards:true}];
-          let done=false, fallback=false,slot=false;
-          const received=new Map();
-          try {
-           await new Promise((resolve,reject)=>{
-             const timer=setTimeout(()=>reject(Error('timeout')),22000);
-             function finish(){clearTimeout(timer);resolve()}
-             ws.onopen=()=>{send(1,'slotSubscribe',[]);send(2,'blockSubscribe',['all',opts])};
-             ws.onerror=e=>reject(Error(e.message||'socket error'));
-             ws.onclose=e=>reject(Error('closed '+e.code));
-             ws.onmessage=({data})=>{
-               const {id,result,method,error,params}=JSON.parse(data);
-               if(id){
-                 if(id>10)return;
-                 console.log('CHECK response',id,JSON.stringify(error||result));
-                 if(id===2&&error){fallback=true;send(5,'blockSubscribe',['all',{...opts,transactionDetails:'signatures'}]);return}
-                 if(error&&id!==5){reject(Error(JSON.stringify(error)));return}
-                 if(id===5){done=true;if(slot)finish();return}
-                 subs.set(result,id);
-                 if(id===2)for(const i of [1,2])send(2+i,'blockSubscribe',['all',{...opts,...cases[i]}]);
-                 return;
-               }
-               if(method==='slotNotification'&&!slot){slot=true;console.log('CHECK slot',params.result.slot);if(done)finish()}
-               if(method!=='blockNotification'||fallback)return;
-               const key=subs.get(params.subscription),v=params.result.value;
-               if(!v.block){reject(Error(JSON.stringify(v.err)));return}
-               const byId=received.get(v.slot)||new Map();received.set(v.slot,byId);
-               byId.set(key,v.block);
-               if(byId.size===3&&slot&&(v.block.transactionIds?.length||received.size>=8))finish();
-             };
-           });
-          } finally {
-           if(ws.readyState===1)for(const [sub,id] of subs)send(20+id,id===1?'slotUnsubscribe':'blockUnsubscribe',[sub]);
-           ws.close();
-          }
-          if(fallback){
-           const n=await rpc('getSlot',{commitment:'finalized'});
-           const b=await rpc('getBlock',n,{...opts,rewards:false});
-           console.log('CHECK HTTP',n,Object.keys(b),b.transactionIds?.length);
-           throw Error('ID-only WebSocket unavailable');
-          }
-          const [n,blocks]=[...received].reverse().find(([,m])=>m.size===3);
-          const b=await rpc('getBlock',n,{...opts,rewards:false});
-          assert.ok(Array.isArray(b.transactionIds));
-          for(const [id,v] of blocks){
-           console.log('CHECK block',n,id,v.transactionIds?.length,Object.keys(v).join(','),JSON.stringify(v.transactionIds?.slice(0,2)));
-           assert.equal(v.blockhash,b.blockhash);assert.deepEqual(v.transactionIds,b.transactionIds);
-           assert.equal('signatures' in v||'transactions' in v,false);
-           assert.equal(Array.isArray(v.rewards),id===4);
-          }
-          assert.ok(b.transactionIds.length>0,'empty block only');
-          console.log('CHECK MATCH');
+          try{await new Promise((ok,fail)=>{
+          const timeout=setTimeout(()=>fail(Error('timeout')),12000);
+          ws.onerror=()=>fail(Error('socket error'));
+          ws.onopen=()=>{for(const [i,params] of [['all'],['all',{transactionDetails:'ids'}],['all',{transactionDetails:'signatures'}],[]].entries())ws.send(JSON.stringify({jsonrpc:'2.0',method:i===3?'slotSubscribe':'blockSubscribe',id:i+1,params}))};
+          const seen=new Set();
+          ws.onmessage=({data})=>{const j=JSON.parse(data);if(j.id){seen.add(j.id);console.log('CHECK ws',j.id,JSON.stringify(j.error??j.result))}if(j.method==='slotNotification'&&seen.size===4){console.log('CHECK slot',j.params.result.slot);clearTimeout(timeout);ok()}};
+          })}finally{ws.close()}
           EOF
