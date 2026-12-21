@@ -1,0 +1,34 @@
+name: Edgenet config round trip
+on:
+  push:
+    branches: [verify/kit-zero-fee]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: 0xNyk/kit
+          ref: 5ef2af36f8cb27dd6278b8f2fc8161035b80b0ab
+          path: kit
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: |
+          npm i -g pnpm@10.34.9 tsx@4.21.0
+          cd kit
+          git fetch --depth=1 https://github.com/anza-xyz/kit.git 64707c139c5fd185da8f5cec89f0553f8272e720
+          dir=packages/transaction-messages/src
+          git show FETCH_HEAD:$dir/compile/v1/config.ts > /tmp/base.ts
+          pnpm install --frozen-lockfile
+          pnpm turbo run compile:js --filter=@solana/transaction-messages...
+          cp /tmp/base.ts $dir/compile/v1/base.ts
+          cp ../suite/fee-roundtrip.ts $dir/
+          tsx $dir/fee-roundtrip.ts
