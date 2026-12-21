@@ -76,6 +76,9 @@ for(let i=1;i<=8;i++){
   assert.equal(pair[0].version,pair[1].version);
   for(const r of pair)if(r.port===18899||r.version!==2)assert.equal(r.status,'ok');
 }
+const remote=JSON.parse(readFileSync('suite/evidence/remote.json','utf8'));
+assert.equal(remote.length,24);
+for(const r of remote)assert.equal(r.equal,JSON.stringify(r.direct)===JSON.stringify(r.fork));
 mkdirSync('_site',{recursive:true});
 for(const file of ['index.html','style.css','app.js']) copyFileSync('dashboard/'+file,'_site/'+file);
-writeFileSync('_site/data.json',JSON.stringify({mix,retry,epoch,filter,history,migration,surfpool,samples:replay.samples}));
+writeFileSync('_site/data.json',JSON.stringify({mix,retry,epoch,filter,history,migration,surfpool,remote,samples:replay.samples}));

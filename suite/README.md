@@ -73,3 +73,13 @@ Run **Surfpool parity** on main. The workflow verifies the SHA-256 of the offici
 Two cases per format cover Legacy, v0, TxV2 Ed25519 and TxV2 ML-DSA-44. Shared simulation uses identical bytes and requests blockhash replacement. Signed simulation and submission use each node's own blockhash. The WS check subscribes before submission and waits for a confirmation notification. Readback checks the returned wire bytes. History checks compare against confirmed local transfers only. On Surfpool, rejected TxV2 IDs were tested as cursor inputs but no TxV2 history could be created. The agaveId column queries the same Agave ID on both nodes. A missing transaction is expected on a separate ledger. An invalid parameter is a distinct result.
 
 The recorded run confirmed 8/8 on Agave and 4/8 on Surfpool. Both 229-byte TxV2 transfers failed Surfpool deserialization and both 3,898-byte transfers hit a size check. This measures the tested RPC and CLI builds, without determining LiteSVM execution support in isolation. A green job verifies the controls and collection of results. It does not imply feature parity.
+
+## Remote ID round trips
+
+[Run](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50735670006) · [Normalized RPC pairs](evidence/remote.json) · [Manual workflow](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/workflows/remote.yml)
+
+The workflow seeds a disposable Agave ledger and starts two independent Surfpool 1.11.0 forks sequentially. A loopback relay accepts only get-prefixed methods. Edgenet receives reads only. The public sample requires the receipt in slot 920058 and its payer history to remain available. The run checks that the direct endpoint answered and records differences. Green CI means the comparison completed, not that all responses matched.
+
+Both unbounded-by-cursor listings (limit 50) matched on ordered IDs, slots and errors. Each included the exact TxV2 key used in the next tests. Each before/until request used limit 5. Legacy and v0 contacts served as controls. The remote status checks set searchTransactionHistory to true. The relay counted getTransaction, getSignatureStatuses and getSignaturesForAddress during each request. The two mixed batches failed as a whole. Only one selected TxV2 key per provider was tested.
+
+[Proposed pagination change and acceptance tests](remote-proposal.md)
