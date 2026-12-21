@@ -3,13 +3,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TxV2 · Solana conformance</title>
 <meta name="description" content="Explore recorded Solana transaction ordering, confirmation recovery and Token-2022 fee tests.">
-<link rel="stylesheet" href="./style.css?v=migration2"><script defer src="./app.js?v=migration2"></script></head>
+<link rel="stylesheet" href="./style.css?v=surf1"><script defer src="./app.js?v=surf1"></script></head>
 <body>
 <header><div class="wrap bar"><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#162942"/><path d="M6 10h20M6 16h20M6 22h20" stroke="#fff" stroke-width="2"/><path d="M8 10h7M16 16h7M10 22h7" stroke="#4be5bf" stroke-width="5"/></svg>TxV2 <span>/</span> Conformance</div><div class="links"><a href="https://github.com/SrMessiSOL/solana-txv2-conformance/actions/workflows/conformance.yml">Latest CI ↗</a><a href="https://github.com/SrMessiSOL/solana-txv2-conformance">GitHub ↗</a></div></div></header>
 <main class="wrap">
 <div class="eyebrow">Solana &nbsp; / &nbsp; Independent test results</div>
 <h1>Transaction explorer</h1>
-<nav aria-label="Experiment"><button data-view="mix">Mixed blocks</button><button data-view="filter">Account filter</button><button data-view="history">Pagination</button><button data-view="migration">Restart</button><button data-view="retry">Socket recovery</button><button data-view="epoch">Edgenet fees</button></nav>
+<nav aria-label="Experiment"><button data-view="mix">Mixed blocks</button><button data-view="filter">Account filter</button><button data-view="history">Pagination</button><button data-view="migration">Restart</button><button data-view="surfpool">Surfpool</button><button data-view="retry">Socket recovery</button><button data-view="epoch">Edgenet fees</button></nav>
 <section id="app" hidden>
 <div class="bar meta"><span id="env"></span><a id="run">View original run ↗</a></div>
 <div id="metrics"></div>
@@ -22,9 +22,13 @@
 <thead><tr><th>Elapsed</th><th>Health</th><th>History</th><th>Saved cursor</th><th>With minContextSlot</th></tr></thead>
 <tbody id="readings"></tbody></table></div>
 <p id="expected"></p></section>
-<div class="filters"><select id="version" aria-label="Version or signer"></select><select id="result" aria-label="Execution result"><option value="">All outcomes</option><option value="ok">Succeeded</option><option value="failed">Expected failure</option></select><input id="query" type="search" placeholder="Search ID or #slot" aria-label="Search ID or slot"><button id="reset">Reset</button></div>
+<section id="comparison" hidden>
+<label>Transfer <select id="pair"></select></label>
+<div style="overflow:auto"><table style="width:100%;line-height:2;text-align:left;white-space:nowrap"><thead><tr><th>Check</th><th>Agave</th><th>Surfpool</th></tr></thead><tbody id="parity"></tbody></table></div>
+<p id="reason"></p><div id="pairids" style="overflow-wrap:anywhere"></div>
+</section><div id="normal"><div class="filters"><select id="version" aria-label="Version or signer"></select><select id="result" aria-label="Execution result"><option value="">All outcomes</option><option value="ok">Succeeded</option><option value="failed">Expected failure</option></select><input id="query" type="search" placeholder="Search ID or #slot" aria-label="Search ID or slot"><button id="reset">Reset</button></div>
 <div class="bar legend"><div id="key"></div><span id="count" aria-live="polite"></span></div>
-<div class="layout"><div id="grid"></div><aside id="detail" aria-live="polite"></aside></div>
+<div class="layout"><div id="grid"></div><aside id="detail" aria-live="polite"></aside></div></div>
 </div>
 <details><summary>Method and limitations</summary><p id="method"></p><a href="https://github.com/SrMessiSOL/solana-txv2-conformance/blob/main/suite/README.md">Reproduce these checks ↗</a></details>
 </section><p id="loading" role="status">Loading recorded results…</p>

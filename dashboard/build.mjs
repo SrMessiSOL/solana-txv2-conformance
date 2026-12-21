@@ -68,6 +68,14 @@ for(const [rows,n] of [[migration,39],[history,39],[filter,39],[mix,129],[retry,
   assert.equal(new Set(rows.map(r=>r.id)).size,n);
   for(const r of rows) assert.ok(r.version && /^[a-zA-Z0-9]+$/.test(r.id) && /^\d+$/.test(r.slot));
 }
+const surfpool=JSON.parse(readFileSync('suite/evidence/surfpool.json','utf8'));
+assert.equal(surfpool.length,16);
+for(let i=1;i<=8;i++){
+  const pair=surfpool.filter(r=>r.serial===i);
+  assert.deepEqual(pair.map(r=>r.port).sort((a,b)=>b-a),[18899,8899]);
+  assert.equal(pair[0].version,pair[1].version);
+  for(const r of pair)if(r.port===18899||r.version!==2)assert.equal(r.status,'ok');
+}
 mkdirSync('_site',{recursive:true});
 for(const file of ['index.html','style.css','app.js']) copyFileSync('dashboard/'+file,'_site/'+file);
-writeFileSync('_site/data.json',JSON.stringify({mix,retry,epoch,filter,history,migration,samples:replay.samples}));
+writeFileSync('_site/data.json',JSON.stringify({mix,retry,epoch,filter,history,migration,surfpool,samples:replay.samples}));

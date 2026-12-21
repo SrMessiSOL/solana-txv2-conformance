@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const repo = 'https://github.com/SrMessiSOL/solana-txv2-conformance';
 const views = {
+ surfpool:{title:'Agave vs Surfpool',run:50733427918,metrics:[[8,'Matched transfers'],['8/8','Agave confirmed'],['4/8','Surfpool confirmed'],[4,'TxV2 comparisons']],note:'Choose a transfer to inspect both nodes. Each pair uses the same signer, recipient and amount. All funds are local test balances.',method:'Agave 5.0.0-alpha.2 (6f54b247) and Surfpool 1.11.0 offline. Shared simulation uses the same bytes with recent blockhash replacement. Signed simulation and submission use fresh blockhashes for each ledger. Reading the Agave ID on Surfpool should normally yield missing, since histories are independent. RPC error −32602 means invalid parameters. The CSV contains all 16 observations.'},
  migration: {"title":"Saved cursors across restarts","run":50725839066,"metrics":[[39,"Transactions"],[13,"Block IDs changed"],["52/52","Old Base58 checks passed"],[52,"Padded hex requests rejected"]],"note":"Choose a TxV2 row to compare the saved getBlock key with the ID returned after applying PRs #13 and #18. Search accepts either value.","method":"One local ledger, three unchanged restarts and one experimental upgrade. Checks cover before, until, transaction lookup and status. After history recovered, all 39 canonical IDs and all 13 saved TxV2 Base58 keys worked. The padded hex inputs were synthetic. See READY in the run for startup samples."},
  history: {"title":"Address history pagination","run":50701503714,"metrics":[["365/365","RPC checks passed"],[39,"Transactions"],[57,"Same-slot ranges"],[82,"Cross-slot ranges"]],"note":"Browse the reference history from newest to oldest. Rank stays fixed when filtering.","method":"Six complete walks used page sizes 1, 2, 3, 5, 7 and 13. Each response was checked against full blocks, including 18 expected failures. We tested exclusive before and until bounds individually and together, plus hex aliases for legacy and v0 signatures. Counts describe this recorded run."},
  filter: {"title":"Account-filtered IDs","run":50700875189,"metrics":[[39,"Matching IDs"],[21,"Unrelated transfers excluded"],[13,"Lookup table matches"],["27/27","Order checks passed"]],"note":"Only transactions mentioning the watched account appear here. Select an ID to compare its original block position with its filtered position.","method":"Three ID-only subscriptions watched the same account with different reward settings. The watched account was loaded through an address lookup table in v0 and directly referenced in legacy and TxV2. 5 blocks had no matching transactions. A v0 match resumed delivery after 3 consecutive nonmatching blocks. The snapshot contains matching IDs only. Expected failures are deliberate insufficient-funds transfers."},
@@ -61,6 +62,27 @@ function switchView(){
    $('round').onchange();
  }
  $('metrics').innerHTML=v.metrics.map(([n,l])=>'<div class="metric"><b>'+n+'</b><span>'+l+'</span></div>').join('');
+ $('comparison').hidden=view!=='surfpool';
+ $('normal').hidden=view==='surfpool';
+ if(view==='surfpool'){
+   $('env').textContent='Local comparison · Dec 21, 2026';
+   matches=rows;
+   $('csv').disabled=false;
+   const list=rows.filter(r=>r.port===18899).sort((a,b)=>a.serial-b.serial);
+   $('pair').replaceChildren(...list.map(r=>new Option('#'+r.serial+' · '+(r.version==='legacy'?'Legacy':'v'+r.version)+' · '+r.signer+' · '+r.bytes+' B',r.serial)));
+   $('pair').onchange=()=>{
+     const pair=rows.filter(r=>r.serial===Number($('pair').value)).sort((a,b)=>b.port-a.port);
+     $('parity').replaceChildren();
+     for(const [key,label] of Object.entries({shared:'Shared simulation',simulate:'Signed simulation',send:'Submission',status:'Confirmation',read:'Read own ID',agaveId:'Read Agave ID',ws:'WS subscription',notice:'WS notification',before:'Before cursor',until:'Until cursor'})){
+       const tr=$('parity').insertRow();
+       tr.insertCell().textContent=label;
+       for(const r of pair)tr.insertCell().textContent=r[key];
+     }
+     $('reason').textContent=pair[1].reason||'Both transfers confirmed on their own ledgers.';
+     $('pairids').replaceChildren(...pair.map(r=>{const p=document.createElement('p');p.textContent=(r.port===18899?'Agave':'Surfpool')+' · computed ID · '+r.id;return p}));
+   };
+   $('pair').value='3';$('pair').onchange();return;
+ }
  $('version').replaceChildren(new Option(view==='epoch'?'All signers':'All versions',''),...versions.map(x=>new Option(x,x)));
  $('key').innerHTML=versions.map((x,i)=>'<span><i class="v'+i+'"></i>'+x+'</span>').join('')+(['mix','filter'].includes(view)?'<span>✓ Success</span><span>× Expected failure</span>':'');
  reset();
@@ -127,15 +149,15 @@ function inspect(r){
  };
 }
 $('csv').onclick=()=>{
- const keys=Object.keys(matches[0]);
- const csv=[keys.join(','),...matches.map(r=>keys.map(k=>r[k]).join(','))].join('\r\n');
+ const keys=[...new Set(matches.flatMap(r=>Object.keys(r)))];
+ const csv=[keys.join(','),...matches.map(r=>keys.map(k=>'"'+String(r[k]??'').replaceAll('"','""')+'"').join(','))].join('\r\n');
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
  a.download='txv2-'+view+'.csv';
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $('reset').onclick=reset;
-fetch('./data.json?v=migration2').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
+fetch('./data.json?v=surf1').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
  data=d;
  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.view});
  window.onhashchange=switchView;
