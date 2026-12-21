@@ -1,0 +1,122 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const repo = 'https://github.com/SrMessiSOL/solana-txv2-conformance';
+const views = {
+ mix: {
+  title:'Block order',run:50692941228,
+  metrics:[[144,'Receipts verified'],[11,'Qualifying blocks'],[129,'IDs compared'],['44/44','Order checks passed']],
+  note:'Each row is a slot. Select a transaction to inspect its ID and position. Filters keep the original order.',
+  method:'Of 14 blocks, 11 contained successful and intentionally failed transfers for all three versions. Each was checked against the full block using HTTP and three WebSocket configurations. Nine had transient subscription errors before delivery. The other 15 transactions are excluded from the grid. The recorded log contains the reference IDs and outcomes, not the raw WebSocket payloads.'
+ },
+ retry: {
+  title:'Confirmation retries',run:50696243598,
+  metrics:[[6,'Connections cut'],[3,'Versions'],[3,'Expected failures'],['6/6','Results recovered']],
+  note:'Each row is a separate disconnect. Select a case to see what the same client recovered after an explicit retry.',
+  method:'The local proxy closed the socket after submission and before confirmation. HTTP verified the receipt during the outage. The application then retried confirmation with the original ID on the same client. No automatic retry or resubmission was assumed.'
+ },
+ epoch: {
+  title:'Token-2022 transfer fees',run:50536333823,
+  metrics:[[8,'Receipts verified'],[2,'Signer schemes'],[2,'Expected failures'],['4/4','Paired outcomes matched']],
+  note:'Both signers used TxV2. Select a transfer to compare token changes before and after the scheduled fee increase.',
+  method:'Baseline transfers ran in epoch 102. The other six packets were signed in epoch 102 and submitted after the new fee activated in epoch 104 at slot 936000. Transfers locked to 10 failed as expected. The floating fee and the new fixed fee of 50 succeeded. Amounts are raw token units. These observations do not establish support for ID-only block requests on public Edgenet.'
+ }
+};
+let data, view, rows, selected, matches, versions;
+const modeName={baseline:'Baseline',floating:'Floating fee',locked10:'Fixed fee 10',locked50:'Fixed fee 50'};
+const outcome=r=>r.result==='ok'?'Succeeded':'Expected failure';
+const color=r=>'v'+versions.indexOf(r.version);
+function switchView(){
+ view=Object.hasOwn(views,location.hash.slice(1))?location.hash.slice(1):'mix';
+ const v=views[view];
+ rows=data[view];
+ versions=view==='epoch'?['Ed25519','ML-DSA-44']:['Legacy','v0','TxV2'];
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
+ $('env').innerHTML='<strong>'+(view==='epoch'?'Public Edgenet':'Local Agave')+'</strong> Recorded Dec '+(view==='epoch'?'19':'20')+', 2026';
+ $('run').href=repo+'/actions/runs/'+v.run;
+ $('title').textContent=v.title;
+ $('note').textContent=v.note;
+ $('method').textContent=v.method;
+ $('metrics').innerHTML=v.metrics.map(([n,l])=>'<div class="metric"><b>'+n+'</b><span>'+l+'</span></div>').join('');
+ $('version').replaceChildren(new Option(view==='epoch'?'All signers':'All versions',''),...versions.map(x=>new Option(x,x)));
+ $('key').innerHTML=versions.map((x,i)=>'<span><i class="v'+i+'"></i>'+x+'</span>').join('')+(view==='mix'?'<span>✓ Success</span><span>× Expected failure</span>':'');
+ reset();
+}
+function reset(){
+ $('version').value=$('result').value=$('query').value='';
+ selected=null;
+ render();
+}
+function render(){
+ const q=$('query').value.trim().toLowerCase();
+ matches=rows.filter(r=>(!$('version').value||r.version===$('version').value)&&
+  (!$('result').value||r.result===$('result').value)&&
+  (!q||(q.startsWith('#')?r.slot===q.slice(1):r.slot===q||r.id.toLowerCase().includes(q))));
+ if(!matches.includes(selected))selected=matches[0];
+ $('count').textContent=matches.length+' of '+rows.length+' records';
+ $('csv').disabled=!matches.length;
+ $('grid').replaceChildren();
+ $('detail').hidden=!selected;
+ if(!selected){$('grid').textContent='No records match. Try clearing the filters.';return}
+ const groups=new Map();
+ for(const r of rows){
+  let parent=$('grid');
+  if(view==='mix'){
+   if(!matches.some(m=>m.slot===r.slot))continue;
+   if(!groups.has(r.slot)){
+    const div=document.createElement('div');
+    div.className='block';
+    div.innerHTML='<span title="Slot '+r.slot+'">#'+r.slot+'</span>';
+    groups.set(r.slot,div);
+    parent.append(div);
+   }
+   parent=groups.get(r.slot);
+  }else if(!matches.includes(r))continue;
+  const b=document.createElement('button');
+  b.disabled=!matches.includes(r);
+  b.title='Slot '+r.slot+(r.index?' · position '+r.index:'')+' · '+r.version+' · '+outcome(r);
+  b.setAttribute('aria-label',b.title);
+  b.dataset.id=r.id;
+  if(view==='mix'){
+   b.className=color(r);
+   b.textContent=r.result==='ok'?'✓':'×';
+  }else{
+   b.className='record';
+   b.innerHTML='<span>#'+r.slot+'</span><b class="'+color(r)+'">'+r.version+'</b><span>'+(modeName[r.mode]||'Retry')+'</span><span>'+outcome(r)+'</span>';
+  }
+  b.onclick=()=>inspect(r);
+  parent.append(b);
+ }
+ inspect(selected);
+}
+function inspect(r){
+ selected=r;
+ document.querySelectorAll('#grid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===r.id));
+ const info=view==='mix'?'Position '+r.index+' in block · '+r.errors+' of 3 streams reported transient errors in this slot. All delivered the block.':
+ view==='retry'?'Socket closed → explicit retry → finalized. '+(r.result==='failed'?'Instruction 0 returned custom error 1.':'The transfer succeeded.'):
+ modeName[r.mode]+' · '+r.bytes+' bytes · '+r.cu+' CU<br>Debited '+r.debit+' · Credited '+r.credit+' · Withheld '+r.withheld;
+ $('detail').innerHTML='<div class="label">Slot '+r.slot+'</div><h2>'+r.version+'</h2><strong>'+outcome(r)+'</strong><p>'+info+'</p><div class="label">Transaction ID</div><code>'+r.id+'</code><button id="copy">Copy ID</button>'+
+ (view==='epoch'?'<a href="https://explorer.solana.com/tx/'+r.id+'?cluster=edgenet">Explorer ↗</a>':'');
+ $('copy').onclick=async e=>{
+  const b=e.currentTarget;
+  try{await navigator.clipboard.writeText(r.id);b.textContent='Copied'}
+  catch{b.textContent='Select the ID above'}
+ };
+}
+$('csv').onclick=()=>{
+ const keys=Object.keys(matches[0]);
+ const csv=[keys.join(','),...matches.map(r=>keys.map(k=>r[k]).join(','))].join('\r\n');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ a.download='txv2-'+view+'.csv';
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('reset').onclick=reset;
+fetch('./data.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
+ data=d;
+ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.view});
+ window.onhashchange=switchView;
+ for(const id of ['version','result','query'])$(id).oninput=render;
+ switchView();
+ $('loading').hidden=true;
+ $('app').hidden=false;
+}).catch(()=>{$('loading').textContent='Could not load the evidence. Reload the page or open GitHub for the source files.'});

@@ -1,5 +1,7 @@
 # Solana TxV2 conformance
 
+[**Open the interactive dashboard →**](https://srmessisol.github.io/solana-txv2-conformance/) · [Mixed blocks](https://srmessisol.github.io/solana-txv2-conformance/#mix) · [Recovery](https://srmessisol.github.io/solana-txv2-conformance/#retry) · [Edgenet fees](https://srmessisol.github.io/solana-txv2-conformance/#epoch)
+
 [![Local regression checks](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/workflows/conformance.yml/badge.svg?branch=main)](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/workflows/conformance.yml) · [Reproduce the tests](suite/README.md) · [Latest runs](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/workflows/conformance.yml) · [Epoch receipts](results/epoch-102-104.jsonl)
 
 Independent checks of Solana transaction IDs, confirmation recovery and Token-2022 fees. The badge tracks CI on main. The tables below describe **recorded runs from December 19–20, 2026**. They do not report current cluster availability.

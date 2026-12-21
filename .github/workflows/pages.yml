@@ -1,0 +1,40 @@
+name: Publish dashboard
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['dashboard/**', 'suite/evidence/**', 'suite/check.mjs', 'results/epoch-102-104.jsonl', '.github/workflows/pages.yml']
+permissions:
+  contents: read
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: |
+          node suite/check.mjs
+          node --check dashboard/app.js
+          node dashboard/build.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
