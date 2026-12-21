@@ -77,12 +77,11 @@ console.log('PADDING',rows.filter(r=>r.version===2).length);
 for(const i of [1,4,8]){
   const r=rows[i];assert.equal(r.version,2);
   const keys=[r.signature,r.blockSignature,decode(r.blockSignature),r.original.transaction.signatures[0]];
-  const status=await rpc('getSignatureStatuses',keys,{searchTransactionHistory:true});
-  console.log('STATUS',r.slot,status.value.map(s=>s?.slot??null).join(','));
   for(const [k,key] of keys.entries()){
     async function test(fn){
       try{return await fn()}catch(e){return e.message.slice(0,120)}
     }
+    const status=await test(async()=> (await rpc('getSignatureStatuses',[key],{searchTransactionHistory:true})).value[0]?.slot??'null');
     const tx=await test(async()=>{const t=await rpc('getTransaction',key,cfg);return !t?'null':JSON.stringify(t.transaction)===JSON.stringify(r.original.transaction)&&t.slot===r.slot?'same':'different'});
     const cursors=[];
     for(const bound of ['before','until']){
@@ -92,6 +91,6 @@ for(const i of [1,4,8]){
         return JSON.stringify(got.map(t=>t.signature))===JSON.stringify(want.map(t=>t.signature))?'same':'other:'+got.length;
       }));
     }
-    console.log('ALIAS',r.slot,k,tx,...cursors);
+    console.log('ALIAS',r.slot,k,status,tx,...cursors);
   }
 }
