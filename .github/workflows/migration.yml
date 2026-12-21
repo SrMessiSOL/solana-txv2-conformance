@@ -1,0 +1,41 @@
+name: Same ledger cursor replay
+on:
+  push:
+    branches: [verify/ledger-restart]
+    paths: ['.github/workflows/migration.yml','suite/migration.*']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: 0xNyk/kit
+          ref: 295fd8086146c07d8963ef3413e90bb5b4e2d1b3
+          path: kit
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: validator
+          run-id: 50676503515
+          github-token: ${{ github.token }}
+          path: kit/.agave-tx-v2/bin
+      - run: npm install -g pnpm@10.34.9 tsx@4.21.0
+      - run: bash suite/migration.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: migration-evidence
+          path: |
+            cursors.json
+            history.log
+          retention-days: 30
