@@ -18,7 +18,7 @@ async function rpc(method,...params){
     body:JSON.stringify({jsonrpc:'2.0',id:++id,method,params}),signal:AbortSignal.timeout(8000)});
   assert.ok(res.ok);
   const x=await res.json();
-  if(x.error)throw Object.assign(new Error(x.error.message),{code:x.error.code});
+  if(x.error)throw Object.assign(new Error(x.error.message),{code:x.error.code,data:x.error.data});
   return x.result;
 }
 const confirmed={commitment:'finalized'};
@@ -33,6 +33,19 @@ if(!capture){
   async function read(fn){try{return await fn()}catch(e){return e.code??e.message}}
   for(const seconds of [0,1,2,3,5,8,12,16,20,30,50,70]){
     await sleep(Math.max(0,seconds*1000-(Date.now()-started)));
+    const opts={...confirmed,minContextSlot:r.slot};
+    async function probe(fn){
+      try{return await fn()}catch(e){if(e.code!==-32016)throw e;return {code:e.code,context:e.data.contextSlot}}
+    }
+    const [health1,bank,blocksMin,txMin,historyMin,confirmedMin,health2]=await Promise.all([
+      rpc('getHealth'),probe(()=>rpc('getSlot',opts)),
+      probe(async()=> (await rpc('getBlocks',r.slot,r.slot,opts)).length),
+      probe(async()=> (await rpc('getTransaction',r.id,{...cfg,...opts}))?.slot??null),
+      probe(async()=> (await rpc('getSignaturesForAddress',address,opts)).length),
+      probe(async()=> (await rpc('getSignaturesForAddress',address,{...opts,commitment:'confirmed'})).length),
+      rpc('getHealth')
+    ]);
+    console.log('PROBE',JSON.stringify({seconds,min:r.slot,health1,bank,blocksMin,txMin,historyMin,confirmedMin,health2}));
     const [tip,first,blocks,block,tx,status,hist,health,confirmedCount,confirmedTx,guarded,cursor,guardedCursor]=await Promise.all([
       rpc('getSlot',confirmed),rpc('getFirstAvailableBlock'),
       read(async()=> (await rpc('getBlocks',rows.at(-1).slot,r.slot,confirmed)).length),

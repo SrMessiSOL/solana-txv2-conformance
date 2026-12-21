@@ -1,7 +1,7 @@
 name: Same ledger cursor replay
 on:
   push:
-    branches: [verify/ledger-restart]
+    branches: [verify/history-readiness]
     paths: ['.github/workflows/migration.yml','suite/migration.*']
 permissions:
   contents: read
@@ -29,12 +29,6 @@ jobs:
           run-id: 50676503515
           github-token: ${{ github.token }}
           path: kit/.agave-tx-v2/bin
-      - uses: actions/download-artifact@v4
-        with:
-          name: candidate
-          run-id: 50724585860
-          github-token: ${{ github.token }}
-          path: candidate
       - run: npm install -g pnpm@10.34.9 tsx@4.21.0
       - run: bash suite/migration.sh
       - uses: actions/upload-artifact@v4
