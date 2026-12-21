@@ -1,0 +1,16 @@
+name: Edgenet read-only history
+on:
+  push:
+    branches: [verify/public-history]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node suite/public-history.mjs
