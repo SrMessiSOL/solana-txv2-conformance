@@ -22,7 +22,7 @@ async function observe(row,key,fn){
     console.log('RPC',row.port,row.version,key,e.code,e.message.slice(0,120));
   }
 }
-async function subscribe(port,id){
+async function subscribe(port,id,row){
   const ws=new WebSocket('ws://127.0.0.1:'+(port+1));
   return new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>{ws.close();reject(Error('WS timeout'))},6000);
@@ -30,9 +30,19 @@ async function subscribe(port,id){
     ws.onopen=()=>ws.send(JSON.stringify({jsonrpc:'2.0',method:'signatureSubscribe',params:[id,cfg],id:1}));
     ws.onmessage=e=>{
       const m=JSON.parse(e.data);
-      clearTimeout(timer);ws.close();
-      if(m.error)reject(Object.assign(Error(m.error.message),{code:m.error.code}));
-      else resolve(Number.isInteger(m.result)?'accepted':'unexpected');
+      clearTimeout(timer);
+      if(m.error){ws.close();reject(Object.assign(Error(m.error.message),{code:m.error.code}));return}
+      const sub=m.result;
+      row.notice=new Promise(done=>{
+        const expiry=setTimeout(()=>{ws.close();done('timeout')},7000);
+        ws.onmessage=event=>{
+          const v=JSON.parse(event.data);
+          if(v.method!=='signatureNotification'||v.params.subscription!==sub)return;
+          clearTimeout(expiry);ws.close();
+          done(v.params.result.value.err===null?'ok':'error');
+        };
+      });
+      resolve(Number.isInteger(sub)?'accepted':'unexpected');
     };
   });
 }
@@ -46,8 +56,9 @@ for(const port of engines){
   }
 }
 let serial=0;
-for(const version of ['legacy',0,2,2,0,'legacy']){
-  const payer=signers[version===2?1:0];
+for(const type of ['legacy',0,'ed',2,2,'ed',0,'legacy']){
+  const version=type==='ed'?2:type;
+  const payer=signers[type===2?1:0];
   const ix=getTransferSolInstruction(payer.address,watched,2000000n+BigInt(++serial));
   let common;
   for(const port of engines){
@@ -60,12 +71,12 @@ for(const version of ['legacy',0,2,2,0,'legacy']){
     const tx=await signTransactionMessageWithSigners(msg);
     const wire=getBase64EncodedWireTransaction(tx), id=getSignatureFromTransaction(tx);
     common??=wire;
-    const row={port,serial,version,id,bytes:Buffer.from(wire,'base64').length};
+    const row={port,serial,version,signer:type===2?"ML-DSA-44":"Ed25519",id,bytes:Buffer.from(wire,'base64').length};
     calls.push(row);
     const req=(method,...params)=>call(port,method,...params);
     await observe(row,'shared',async()=> (await req('simulateTransaction',common,{encoding,commitment,replaceRecentBlockhash:true,sigVerify:false})).value.err??'ok');
     await observe(row,'simulate',async()=> (await req('simulateTransaction',wire,{encoding,commitment,sigVerify:true})).value.err??'ok');
-    await observe(row,'ws',()=>subscribe(port,id));
+    await observe(row,'ws',()=>subscribe(port,id,row));
     await observe(row,'send',async()=> (await req('sendTransaction',wire,{encoding,preflightCommitment:commitment}))===id?'ok':'different ID');
     await observe(row,'status',async()=>{
       for(let n=0;n<30;n++){
@@ -83,6 +94,11 @@ for(const version of ['legacy',0,2,2,0,'legacy']){
       row.slot=t.slot;
       return t.transaction[0]===wire&&t.meta.err===null?'ok':'mismatch';
     });
+    await observe(row,'agaveId',async()=>{
+      const canonical=calls.find(t=>t.serial===serial&&t.port===18899).id;
+      return (await req('getTransaction',canonical,{...cfg,encoding,maxSupportedTransactionVersion:2}))?'found':'missing';
+    });
+    row.notice=row.notice?await row.notice:'not subscribed';
     console.log('TX',JSON.stringify(row));
   }
 }
