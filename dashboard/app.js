@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const repo = 'https://github.com/SrMessiSOL/solana-txv2-conformance';
 const views = {
- remote:{"title":"Can Surfpool reuse IDs from remote history?","run":50735670006,"metrics":[[24,"Read comparisons"],[14,"Matching responses"],[10,"Invalid parameter errors"],[0,"Rejected reads forwarded"]],"note":"Both histories matched. Surfpool rejected the same TxV2 IDs when reused as cursors, individual lookups or members of mixed status batches. Select a source to inspect the results.","method":"Agave is a local 6f54b247 validator. Edgenet reads use an existing payer. The relay counts history, transaction and status calls during each Surfpool request. History compares ordered IDs, slots and errors. Read compares slot, error and version. Status compares slot and error per item. One TxV2 ID was reused per source. The CSV includes both normalized responses."},
+ remote:{"title":"Can Surfpool reuse TxV2 history cursors?","run":50738589023,"metrics":[[24,"Cases per build"],["14/24","Original matches"],["18/24","Patched matches"],["4/4","TxV2 cursors fixed"]],"note":"The patch restored before and until on both sources. The other 20 results stayed the same, including six unresolved transaction and status queries.","method":"Both builds use Surfpool 5064a40. Each source supplied one TxV2 cursor. History compares ordered IDs, slots and errors. Transaction reads compare slot, error and version. Status compares slot and error per item. Forwarded reads count history, transaction and status calls seen by the relay. CSV includes normalized responses."},
  surfpool:{title:'Agave vs Surfpool',run:50733427918,metrics:[[8,'Matched transfers'],['8/8','Agave confirmed'],['4/8','Surfpool confirmed'],[4,'TxV2 comparisons']],note:'Choose a transfer to inspect both nodes. Each pair uses the same signer, recipient and amount. All funds are local test balances.',method:'Agave 5.0.0-alpha.2 (6f54b247) and Surfpool 1.11.0 offline. Shared simulation uses the same bytes with recent blockhash replacement. Signed simulation and submission use fresh blockhashes for each ledger. Reading the Agave ID on Surfpool should normally yield missing, since histories are independent. RPC error −32602 means invalid parameters. The CSV contains all 16 observations.'},
  migration: {"title":"Saved cursors across restarts","run":50725839066,"metrics":[[39,"Transactions"],[13,"Block IDs changed"],["52/52","Old Base58 checks passed"],[52,"Padded hex requests rejected"]],"note":"Choose a TxV2 row to compare the saved getBlock key with the ID returned after applying PRs #13 and #18. Search accepts either value.","method":"One local ledger, three unchanged restarts and one experimental upgrade. Checks cover before, until, transaction lookup and status. After history recovered, all 39 canonical IDs and all 13 saved TxV2 Base58 keys worked. The padded hex inputs were synthetic. See READY in the run for startup samples."},
  history: {"title":"Address history pagination","run":50701503714,"metrics":[["365/365","RPC checks passed"],[39,"Transactions"],[57,"Same-slot ranges"],[82,"Cross-slot ranges"]],"note":"Browse the reference history from newest to oldest. Rank stays fixed when filtering.","method":"Six complete walks used page sizes 1, 2, 3, 5, 7 and 13. Each response was checked against full blocks, including 18 expected failures. We tested exclusive before and until bounds individually and together, plus hex aliases for legacy and v0 signatures. Counts describe this recorded run."},
@@ -67,16 +67,16 @@ function switchView(){
  $('normal').hidden=view==='surfpool'||view==='remote';
  $('remote').hidden=view!=='remote';
  if(view==='remote'){
-   $('env').textContent='Surfpool 1.11.0 · Dec 21, 2026';
+   $('env').textContent='Surfpool 5064a40 · Dec 21, 2026';
    $('csv').disabled=false;
    $('source').onchange=()=>{
      $('checks').replaceChildren();
      const list=rows.filter(r=>r.source===$('source').value);
      const label=(r,x)=>x?.code??(x===null?'Missing':r.kind==='read'?'Slot '+x[0]:x.length+' rows');
-     matches=list.map(r=>({...r,direct:JSON.stringify(r.direct),fork:JSON.stringify(r.fork),forwarded:r.forwarded.join(' ')}));
+     matches=list.map(r=>({...r,patched:JSON.stringify(r.patched),patchedForwarded:r.patchedForwarded.join(" "),direct:JSON.stringify(r.direct),fork:JSON.stringify(r.fork),forwarded:r.forwarded.join(' ')}));
      for(const r of list){
        const tr=$('checks').insertRow();
-       for(const value of [r.version,r.kind,label(r,r.direct),label(r,r.fork),r.forwarded.length])tr.insertCell().textContent=value;
+       for(const value of [r.version,r.kind,label(r,r.direct),label(r,r.fork),label(r,r.patched),r.forwarded.length+" → "+r.patchedForwarded.length])tr.insertCell().textContent=value;
      }
      $('cursor').textContent='TxV2 cursor · '+list.find(r=>r.version==='v2').key;
    };
@@ -175,7 +175,7 @@ $('csv').onclick=()=>{
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $('reset').onclick=reset;
-fetch('./data.json?v=remote1').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
+fetch('./data.json?v=remote2').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
  data=d;
  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.view});
  window.onhashchange=switchView;

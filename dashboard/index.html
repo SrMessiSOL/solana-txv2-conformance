@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TxV2 · Solana conformance</title>
 <meta name="description" content="Explore recorded Solana transaction ordering, confirmation recovery and Token-2022 fee tests.">
-<link rel="stylesheet" href="./style.css?v=remote1"><script defer src="./app.js?v=remote1"></script></head>
+<link rel="stylesheet" href="./style.css?v=remote2"><script defer src="./app.js?v=remote2"></script></head>
 <body>
 <header><div class="wrap bar"><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#162942"/><path d="M6 10h20M6 16h20M6 22h20" stroke="#fff" stroke-width="2"/><path d="M8 10h7M16 16h7M10 22h7" stroke="#4be5bf" stroke-width="5"/></svg>TxV2 <span>/</span> Conformance</div><div class="links"><a href="https://github.com/SrMessiSOL/solana-txv2-conformance/actions/workflows/conformance.yml">Latest CI ↗</a><a href="https://github.com/SrMessiSOL/solana-txv2-conformance">GitHub ↗</a></div></div></header>
 <main class="wrap">
@@ -23,8 +23,8 @@
 <tbody id="readings"></tbody></table></div>
 <p id="expected"></p></section>
 <section id="remote" hidden><label>Upstream <select id="source"><option>Edgenet</option><option>Agave</option></select></label>
-<div style="overflow:auto"><table style="width:100%;text-align:left;line-height:2;white-space:nowrap"><thead><tr><th>Input</th><th>Method</th><th>Direct</th><th>Surfpool</th><th>Forwarded reads</th></tr></thead><tbody id="checks"></tbody></table></div>
-<p id="cursor" style="overflow-wrap:anywhere"></p></section><section id="comparison" hidden>
+<div style="overflow:auto"><table style="width:100%;text-align:left;line-height:2;white-space:nowrap"><thead><tr><th>Input</th><th>Method</th><th>Direct</th><th>Original</th><th>Patched</th><th>Forwarded reads</th></tr></thead><tbody id="checks"></tbody></table></div>
+<p><a href="https://github.com/solana-foundation/surfpool/pull/1051">Surfpool PR #1051 ↗</a> · Experimental build</p><p id="cursor" style="overflow-wrap:anywhere"></p></section><section id="comparison" hidden>
 <label>Transfer <select id="pair"></select></label>
 <div style="overflow:auto"><table style="width:100%;line-height:2;text-align:left;white-space:nowrap"><thead><tr><th>Check</th><th>Agave</th><th>Surfpool</th></tr></thead><tbody id="parity"></tbody></table></div>
 <p id="reason"></p><div id="pairids" style="overflow-wrap:anywhere"></div>
