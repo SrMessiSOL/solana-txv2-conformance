@@ -30,17 +30,19 @@ while(await rpc('getSlot',confirmed)<rows[0].slot)await sleep(350);
 if(!capture){
   const r=rows[0], started=Date.now();
   async function read(fn){try{return await fn()}catch(e){return e.code??e.message}}
-  for(const seconds of [0,2,5,10,20,40,70]){
+  for(const seconds of [0,1,2,3,5,8,12,16,20,30,50,70]){
     await sleep(Math.max(0,seconds*1000-(Date.now()-started)));
-    const [tip,first,blocks,block,tx,status,hist]=await Promise.all([
+    const [tip,first,blocks,block,tx,status,hist,health,confirmedCount,confirmedTx]=await Promise.all([
       rpc('getSlot',confirmed),rpc('getFirstAvailableBlock'),
       read(async()=> (await rpc('getBlocks',rows.at(-1).slot,r.slot,confirmed)).length),
       read(async()=> (await rpc('getBlock',r.slot,{...cfg,transactionDetails:'signatures',rewards:false})).blockhash),
       read(async()=> (await rpc('getTransaction',r.id,cfg))?.slot??null),
       read(async()=> (await rpc('getSignatureStatuses',[r.id],{searchTransactionHistory:true})).value[0]?.slot??null),
-      read(async()=> (await rpc('getSignaturesForAddress',address,confirmed)).length)
+      read(async()=> (await rpc('getSignaturesForAddress',address,confirmed)).length),read(()=>rpc("getHealth")),
+      read(async()=> (await rpc("getSignaturesForAddress",address,{commitment:"confirmed"})).length),
+      read(async()=> (await rpc("getTransaction",r.id,{...cfg,commitment:"confirmed"}))?.slot??null)
     ]);
-    console.log('READY',JSON.stringify({phase,seconds,tip,first,blocks,block,tx,status,hist,slot:r.slot}));
+    console.log('READY',JSON.stringify({phase,seconds,health,confirmedCount,confirmedTx,tip,first,blocks,block,tx,status,hist,slot:r.slot}));
     if(block===snapshot.blocks[r.slot]&&tx===r.slot&&hist===rows.length)break;
   }
 }
@@ -59,6 +61,7 @@ for(const slot of new Set(rows.map(r=>r.slot))){
     if(key!==r.blockKey)stats.changed++;
   }
 }
+if(capture)for(const r of snapshot.rows)console.log('CURSOR',JSON.stringify(r));
 console.log('LEDGER',phase,genesis,stats.blocks,stats.changed);
 if(capture)writeFileSync(saved,JSON.stringify(snapshot,null,2));
 function compare(page,want){

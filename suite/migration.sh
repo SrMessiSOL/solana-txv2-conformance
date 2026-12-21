@@ -31,7 +31,10 @@ function restart_validator(){
   trap - EXIT
 }
 sleep 3
-restart_validator .agave-tx-v2/bin/solana-test-validator control
+for round in 1 2 3; do
+  echo "CONTROL $round"
+  restart_validator .agave-tx-v2/bin/solana-test-validator control
+done
 if [[ -f ../candidate/solana-test-validator ]]; then
   restart_validator ../candidate/solana-test-validator patched
 fi
