@@ -47,7 +47,9 @@ async function makeTable() {
   const programAddress='AddressLookupTab1e1111111111111111111111111';
   const enc=getAddressEncoder();
   const slot=Buffer.alloc(8);
-  slot.writeBigUInt64LE(BigInt(await http('getSlot',{commitment:'finalized'})));
+  const tip=await http('getSlot',confirmed);
+  const block=await http('getBlock',tip,{...confirmed,transactionDetails:'none',rewards:false});
+  slot.writeBigUInt64LE(BigInt(block.parentSlot));
   const [table,bump]=await getProgramDerivedAddress({programAddress,seeds:[enc.encode(payer.address),slot]});
   const accounts=[{address:table,role:1},{address:payer.address,role:2},
     {address:payer.address,role:3},{address:'11111111111111111111111111111111',role:0}];
