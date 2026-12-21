@@ -1,0 +1,164 @@
+import assert from 'node:assert/strict';
+import {getSignatureFromTransaction,createTransactionMessage,setTransactionMessageFeePayerSigner,setTransactionMessageLifetimeUsingBlockhash,appendTransactionMessageInstruction,pipe,generateKeyPairSigner, getBase64EncodedWireTransaction, signTransactionMessageWithSigners} from '@solana/kit';
+import {rpc,rpcSubscriptions,generateMlDsa44Signer,createV2TransactionMessage,getTransferSolInstruction} from './src/__tests__/__setup__.ts';
+
+const abortSignal=AbortSignal.timeout(90000);
+const ac=new AbortController();
+const signal=AbortSignal.any([abortSignal,ac.signal]);
+const wait=()=>new Promise(r=>setTimeout(r,300));
+async function http(method,...params){
+  const r=await fetch('http://127.0.0.1:18899',{method:'POST',signal,headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
+  const j=await r.json();
+  if(j.error) throw Error(JSON.stringify(j.error));
+  return j.result;
+}
+import { getProgramDerivedAddress, getAddressEncoder, compressTransactionMessageUsingAddressLookupTables } from '@solana/kit';
+
+const confirmed = {commitment:'confirmed'};
+const cfg = {...confirmed, encoding:'base64', maxSupportedTransactionVersion:2};
+const payers = new Map();
+const watched = (await generateKeyPairSigner()).address;
+const rows = new Map(), errors = new Map(), sent = new Map();
+const quiet = new Set(), hits = new Set();
+const settings = [{}, {showRewards:false}, {showRewards:true}];
+
+async function legacyMessage(payer, ix, version='legacy') {
+  const life=(await rpc.getLatestBlockhash(confirmed).send()).value;
+  return pipe(createTransactionMessage({version}),
+    m=>setTransactionMessageFeePayerSigner(payer,m),
+    m=>setTransactionMessageLifetimeUsingBlockhash(life,m),
+    m=>appendTransactionMessageInstruction(ix,m));
+}
+
+async function submit(msg, err=null) {
+  const tx=await signTransactionMessageWithSigners(msg);
+  const wire=getBase64EncodedWireTransaction(tx);
+  const id=getSignatureFromTransaction(tx);
+  assert.equal(await http('sendTransaction',wire,{encoding:'base64',skipPreflight:!!err,preflightCommitment:'confirmed'}),id);
+  let r;
+  while(!(r=await http('getTransaction',id,cfg)))await wait();
+  assert.deepEqual(r.meta.err,err);
+  assert.equal(r.transaction[0],wire);
+  return {wire,slot:r.slot,id:r.version===2?id:Buffer.from(wire,'base64').subarray(1,65).toString('hex')};
+}
+
+async function makeTable() {
+  const payer=payers.get('legacy');
+  const programAddress='AddressLookupTab1e1111111111111111111111111';
+  const enc=getAddressEncoder();
+  const slot=Buffer.alloc(8);
+  slot.writeBigUInt64LE(BigInt(await http('getSlot',{commitment:'finalized'})));
+  const [table,bump]=await getProgramDerivedAddress({programAddress,seeds:[enc.encode(payer.address),slot]});
+  const accounts=[{address:table,role:1},{address:payer.address,role:2},
+    {address:payer.address,role:3},{address:'11111111111111111111111111111111',role:0}];
+  const send=async data=>submit(await legacyMessage(payer,{programAddress,accounts,data:new Uint8Array(data)}));
+  await send(Buffer.concat([Buffer.alloc(4),slot,Buffer.from([bump])]));
+  const header=Buffer.alloc(12);
+  header.writeUInt32LE(2); header.writeBigUInt64LE(1n,4);
+  const ext=await send(Buffer.concat([header,enc.encode(watched)]));
+  while(await http('getSlot',confirmed)<=ext.slot)await wait();
+  return table;
+}
+
+async function run(table) {
+  let serial=0;
+  const cases=new Set();
+  async function transfer(version,match,fail) {
+    const payer=payers.get(version);
+    const dest=match?watched:(await generateKeyPairSigner()).address;
+    const amount=(fail?1000000000n:2000000n)+BigInt(++serial);
+    const ix=getTransferSolInstruction(payer.address,dest,amount);
+    let msg=version===2?await createV2TransactionMessage(payer,[ix]):await legacyMessage(payer,ix,version);
+    if(version===0 && match)msg=compressTransactionMessageUsingAddressLookupTables(msg,{[table]:[watched]});
+    const err=fail?{InstructionError:[0,{Custom:1}]}:null;
+    const result=await submit(msg,err);
+    sent.set(result.wire,{...result,version,match,fail,err});
+    return result.slot;
+  }
+  const start=await transfer('legacy',true,false);
+  for(const v of ['legacy',0,2])await transfer(v,false,false);
+  const resume=await transfer(0,true,false);
+  for(let i=0;i<6;i++){
+    await Promise.all(['legacy',0,2].flatMap(v=>[transfer(v,true,false),transfer(v,true,true),transfer(v,false,i%2===0)]));
+  }
+  const end=await transfer(2,true,false);
+  const slots=await http('getBlocks',start,end,confirmed);
+  let included=0,excluded=0,mixed=0,alt=0;
+  const observedWires=new Set();
+  for(const slot of slots){
+    const full=await http('getBlock',slot,{...cfg,rewards:false});
+    const expected=[],tags=[];
+    for(const entry of full.transactions){
+      const wire=entry.transaction[0];
+      const tx=sent.get(wire);
+      assert.ok(tx,'Unexpected transaction in isolated block '+slot);
+      assert.ok(!observedWires.has(wire)); observedWires.add(wire);
+      assert.equal(tx.slot,slot);
+      assert.equal(entry.version,tx.version);
+      assert.deepEqual(entry.meta.err,tx.err);
+      if(tx.version===0 && tx.match){
+        assert.deepEqual(entry.meta.loadedAddresses.writable,[watched]);
+        const bytes=Buffer.from(wire,'base64');
+        assert.equal(bytes.includes(Buffer.from(getAddressEncoder().encode(watched))),false);
+        alt++;
+      }
+      const tag=tx.version+'-'+(tx.match?'in':'out')+'-'+(tx.fail?'fail':'ok');
+      cases.add(tag); tags.push(tag);
+      if(tx.match){expected.push(tx.id);included++}else excluded++;
+    }
+    if(!expected.length){quiet.add(slot);continue}
+    hits.add(slot);
+    if(new Set(tags).size===9)mixed++;
+    for(let n=0;n<30&&rows.get(slot)?.size!==3;n++)await wait();
+    assert.equal(rows.get(slot)?.size,3,'missing stream at '+slot);
+    for(const [i,b] of rows.get(slot)){
+      assert.equal(b.blockhash,full.blockhash);
+      assert.deepEqual(b.transactionIds,expected);
+      assert.equal('rewards' in b,i===2);
+      assert.ok(!('transactions' in b||'signatures' in b));
+    }
+    console.log('FILTER',JSON.stringify({slot,tags,expected,errors:errors.get(slot)?.size??0}));
+  }
+  await wait();
+  assert.ok(hits.has(start)&&hits.has(resume)&&hits.has(end));
+  assert.equal(observedWires.size,60);
+  assert.equal(cases.size,12);
+  assert.equal(alt,13);
+  assert.ok(mixed>0);
+  const gap=slots.filter(s=>s>start&&s<resume);
+  assert.ok(gap.length>=3&&gap.every(s=>quiet.has(s)));
+  for(const slot of quiet)assert.ok(!rows.has(slot),'unexpected notification '+slot);
+  console.log('PASS filter',JSON.stringify({start,resume,end,gap,slots:slots.length,matched:hits.size,quiet:quiet.size,included,excluded,alt,mixed,comparisons:hits.size*3}));
+}
+
+try {
+  while(await http('getSlot',{commitment:'finalized'})<3)await wait();
+  for(const v of ['legacy',0,2]){
+    const payer=v===2?await generateMlDsa44Signer():await generateKeyPairSigner();
+    payers.set(v,payer);
+    await http('requestAirdrop',payer.address,500000000);
+    while(!(await http('getBalance',payer.address,confirmed)).value)await wait();
+  }
+  const table=await makeTable();
+  console.log('TABLE',table,watched);
+  const streams=await Promise.all(settings.map(extra=>rpcSubscriptions.blockNotifications(
+    {mentionsAccountOrProgram:watched},{...confirmed,transactionDetails:'ids',...extra}
+  ).subscribe({abortSignal:signal})));
+  const readers=streams.map(async(stream,index)=>{
+    for await(const {value} of stream){
+      const slot=Number(value.slot);
+      if(value.err){
+        assert.equal(value.err,'BlockStoreError');
+        if(!errors.has(slot))errors.set(slot,new Set());
+        errors.get(slot).add(index);
+        continue;
+      }
+      assert.ok(value.block);
+      if(!rows.has(slot))rows.set(slot,new Map());
+      assert.ok(!rows.get(slot).has(index),'duplicate notification '+slot);
+      rows.get(slot).set(index,value.block);
+    }
+    throw Error('subscription ended');
+  });
+  await Promise.race([run(table),...readers]);
+} finally {ac.abort()}

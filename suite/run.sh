@@ -2,9 +2,10 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 case "${1:-}" in
+  filter) ref=295fd8086146c07d8963ef3413e90bb5b4e2d1b3 ;;
   mix) ref=71c69801ac434bdf955a91539042fdaf1e31eabc ;;
   retry) ref=4cec99800d7b2e9c9a2afcff4ef2d048048ba99a ;;
-  *) echo 'Usage: bash suite/run.sh mix|retry PATH_TO_KIT'; exit 2 ;;
+  *) echo 'Usage: bash suite/run.sh mix|retry|filter PATH_TO_KIT'; exit 2 ;;
 esac
 scenario=$1
 cd "${2:?Use a disposable Kit checkout}"

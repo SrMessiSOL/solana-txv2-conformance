@@ -2,7 +2,7 @@ name: TxV2 conformance
 on:
   workflow_dispatch:
   push:
-    branches: [main, verify/conformance-suite]
+    branches: [main, verify/conformance-suite, verify/filtered-ids]
     paths: ['suite/**', 'results/epoch-102-104.jsonl', '.github/workflows/conformance.yml']
   pull_request:
     paths: ['suite/**', 'results/epoch-102-104.jsonl', '.github/workflows/conformance.yml']
@@ -69,6 +69,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - scenario: filter
+            repo: 0xNyk/kit
+            ref: 295fd8086146c07d8963ef3413e90bb5b4e2d1b3
           - scenario: mix
             repo: SrMessiSOL/kit
             ref: 71c69801ac434bdf955a91539042fdaf1e31eabc
