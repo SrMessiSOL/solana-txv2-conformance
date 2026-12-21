@@ -49,7 +49,11 @@ if(!capture){
       ].map(o=>read(async()=> (await rpc('getSignaturesForAddress',address,{...confirmed,...o})).length))
     ]);
     console.log('READY',JSON.stringify({phase,seconds,health,confirmedCount,confirmedTx,guarded,cursor,guardedCursor,marker,tip,first,blocks,block,tx,status,hist,slot:r.slot}));
-    if(block===snapshot.blocks[r.slot]&&tx===r.slot&&hist===rows.length)break;
+    if(block===snapshot.blocks[r.slot]&&tx===r.slot&&hist===rows.length){
+      const before=snapshot.rows[marker].blockKey;
+      compare(await rpc('getSignaturesForAddress',address,{...confirmed,before,minContextSlot:r.slot}),rows.slice(marker+1));
+      break;
+    }
   }
 }
 const stats={phase,blocks:0,changed:0,canonical:0,base58:0,preV2Hex:0,paddedHex:0,rejected:0};
