@@ -6,11 +6,11 @@
 
 From the repository root with Node 24, run `node suite/check.mjs`. No dependencies, network access, keypairs or environment variables are needed.
 
-The checks recompute fee deltas and compare packet hashes against eight [Edgenet receipts](../results/epoch-102-104.jsonl). They also validate the counts, ID lengths, uniqueness and retry outcomes in two historical local runs. The files in [evidence](evidence) contain selected console lines from [mixed outcomes](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50692941228) and [recovery](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50696243598). These excerpts do not independently establish HTTP/WebSocket equality. The live jobs perform those assertions.
+The checks recompute fee deltas and compare packet hashes against eight [Edgenet receipts](../results/epoch-102-104.jsonl). They also validate the counts, ID lengths, uniqueness and retry outcomes in historical local runs. The files in [evidence](evidence) contain selected console lines from [mixed outcomes](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50692941228) and [recovery](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50696243598). The [account-filter snapshot](evidence/filter.json) records the matched slots, expected IDs and run summary. These excerpts do not independently establish HTTP/WebSocket equality. The live jobs perform those assertions.
 
 ## Fresh local integration
 
-Use **Actions → TxV2 conformance → Run workflow** on main. This runs both scenarios on separate Ubuntu runners with ephemeral keys and loopback RPC. No public faucet, wallet or deployment credentials are needed. Pull requests only replay saved evidence. Pushes touching the suite, its workflow or the epoch fixture on main or the verification branch also exercise both integrations. Each run reports its own totals and retains logs for 30 days. Slot boundaries and transient errors can vary.
+Use **Actions → TxV2 conformance → Run workflow** on main. This runs all three scenarios on separate Ubuntu runners with ephemeral keys and loopback RPC. No public faucet, wallet or deployment credentials are needed. Pull requests only replay saved evidence. Pushes touching the suite, its workflow or the epoch fixture on main or the verification branch also exercise all three integrations. Each run reports its own totals and retains logs for 30 days. Slot boundaries and transient errors can vary.
 
 For a local run, use Linux, Node 24, pnpm 10.34.9, tsx 4.21.0, curl, GNU timeout and a Rust build environment. Use fresh disposable Kit checkouts because the upstream validator script resets its local ledger. Leave ports 18899 and 18900 free. Start in the conformance repository root.
 
@@ -24,8 +24,9 @@ git -C "$work/agave" checkout --detach 6f54b247b0a5ebcf26bf4ed6cc4bca1f69ffb5d7
   CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 CARGO_NET_GIT_FETCH_WITH_CLI=true \
     cargo build --locked -j 4 --package agave-validator --bin solana-test-validator
 )
-for scenario in mix retry; do
+for scenario in mix retry filter; do
   case "$scenario" in
+    filter) owner=0xNyk; ref=295fd8086146c07d8963ef3413e90bb5b4e2d1b3 ;;
     mix) owner=SrMessiSOL; ref=71c69801ac434bdf955a91539042fdaf1e31eabc ;;
     retry) owner=0xNyk; ref=4cec99800d7b2e9c9a2afcff4ef2d048048ba99a ;;
   esac
@@ -43,3 +44,5 @@ See the workflow for the Ubuntu build packages. CI tries the [original validator
 
 - **[Mixed outcomes](mix.ts)** sends 12 batches of 12 transfers. Each version has 24 successes and 24 deliberate insufficient-funds failures. Every receipt must match the signed bytes, version and expected execution result. At least three blocks must each contain all six combinations. For each qualifying block, match signed bytes to the full block to obtain the reference order. Compare the hash and ordered IDs against HTTP and three WebSocket reward configurations. Missing blocks fail the run. A transient BlockStoreError is allowed if the block arrives before the deadline.
 - **[Recovery](retry.ts)** disconnects a loopback proxy after submission. A case counts only when the status immediately after the cut is absent or processed. HTTP verifies the confirmed receipt during the outage. The original confirmation must reject with a closed-channel error. The application explicitly retries confirmation on the same client and checks the result without resending that transaction. If the cut was too late, a fresh case is attempted, up to four times. This does not test automatic reconnection.
+
+- **[Account filtering](filter.ts)** compares three filtered ID streams with locally signed transactions in full-block order. Matching v0 recipients must appear in loaded writable addresses and be absent from the wire. At least three unmatched blocks must precede a new v0 match. The test rejects missing, duplicate or unrelated deliveries during the observation window. [Recorded run](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50700875189)

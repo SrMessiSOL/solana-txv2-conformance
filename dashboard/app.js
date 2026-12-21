@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const repo = 'https://github.com/SrMessiSOL/solana-txv2-conformance';
 const views = {
+ filter: {"title":"Account-filtered IDs","run":50700875189,"metrics":[[39,"Matching IDs"],[21,"Unrelated transfers excluded"],[13,"Lookup table matches"],["27/27","Order checks passed"]],"note":"Only transactions mentioning the watched account appear here. Select an ID to compare its original block position with its filtered position.","method":"Three ID-only subscriptions watched the same account with different reward settings. The watched account was loaded through an address lookup table in v0 and directly referenced in legacy and TxV2. 5 blocks had no matching transactions. A v0 match resumed delivery after 3 consecutive nonmatching blocks. The snapshot contains matching IDs only. Expected failures are deliberate insufficient-funds transfers."},
  mix: {
   title:'Block order',run:50692941228,
   metrics:[[144,'Receipts verified'],[11,'Qualifying blocks'],[129,'IDs compared'],['44/44','Order checks passed']],
@@ -38,7 +39,7 @@ function switchView(){
  $('method').textContent=v.method;
  $('metrics').innerHTML=v.metrics.map(([n,l])=>'<div class="metric"><b>'+n+'</b><span>'+l+'</span></div>').join('');
  $('version').replaceChildren(new Option(view==='epoch'?'All signers':'All versions',''),...versions.map(x=>new Option(x,x)));
- $('key').innerHTML=versions.map((x,i)=>'<span><i class="v'+i+'"></i>'+x+'</span>').join('')+(view==='mix'?'<span>✓ Success</span><span>× Expected failure</span>':'');
+ $('key').innerHTML=versions.map((x,i)=>'<span><i class="v'+i+'"></i>'+x+'</span>').join('')+(['mix','filter'].includes(view)?'<span>✓ Success</span><span>× Expected failure</span>':'');
  reset();
 }
 function reset(){
@@ -60,7 +61,7 @@ function render(){
  const groups=new Map();
  for(const r of rows){
   let parent=$('grid');
-  if(view==='mix'){
+  if(['mix','filter'].includes(view)){
    if(!matches.some(m=>m.slot===r.slot))continue;
    if(!groups.has(r.slot)){
     const div=document.createElement('div');
@@ -76,7 +77,7 @@ function render(){
   b.title='Slot '+r.slot+(r.index?' · position '+r.index:'')+' · '+r.version+' · '+outcome(r);
   b.setAttribute('aria-label',b.title);
   b.dataset.id=r.id;
-  if(view==='mix'){
+  if(['mix','filter'].includes(view)){
    b.className=color(r);
    b.textContent=r.result==='ok'?'✓':'×';
   }else{
@@ -91,7 +92,7 @@ function render(){
 function inspect(r){
  selected=r;
  document.querySelectorAll('#grid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===r.id));
- const info=view==='mix'?'Position '+r.index+' in block · '+r.errors+' of 3 streams reported transient errors in this slot. All delivered the block.':
+ const info=view==='filter'?'Block position '+r.index+' · Filtered position '+r.rank+'<br>'+r.source+' · '+r.errors+' of 3 streams reported transient errors for this slot.':view==='mix'?'Position '+r.index+' in block · '+r.errors+' of 3 streams reported transient errors in this slot. All delivered the block.':
  view==='retry'?'Socket closed → explicit retry → finalized. '+(r.result==='failed'?'Instruction 0 returned custom error 1.':'The transfer succeeded.'):
  modeName[r.mode]+' · '+r.bytes+' bytes · '+r.cu+' CU<br>Debited '+r.debit+' · Credited '+r.credit+' · Withheld '+r.withheld;
  $('detail').innerHTML='<div class="label">Slot '+r.slot+'</div><h2>'+r.version+'</h2><strong>'+outcome(r)+'</strong><p>'+info+'</p><div class="label">Transaction ID</div><code>'+r.id+'</code><button id="copy">Copy ID</button>'+

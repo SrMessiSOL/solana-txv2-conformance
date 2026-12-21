@@ -1,6 +1,6 @@
 # Solana TxV2 conformance
 
-[**Open the interactive dashboard →**](https://srmessisol.github.io/solana-txv2-conformance/) · [Mixed blocks](https://srmessisol.github.io/solana-txv2-conformance/#mix) · [Recovery](https://srmessisol.github.io/solana-txv2-conformance/#retry) · [Edgenet fees](https://srmessisol.github.io/solana-txv2-conformance/#epoch)
+[**Open the interactive dashboard →**](https://srmessisol.github.io/solana-txv2-conformance/) · [Account filter](https://srmessisol.github.io/solana-txv2-conformance/#filter) · [Mixed blocks](https://srmessisol.github.io/solana-txv2-conformance/#mix) · [Recovery](https://srmessisol.github.io/solana-txv2-conformance/#retry) · [Edgenet fees](https://srmessisol.github.io/solana-txv2-conformance/#epoch)
 
 [![Local regression checks](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/workflows/conformance.yml/badge.svg?branch=main)](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/workflows/conformance.yml) · [Reproduce the tests](suite/README.md) · [Latest runs](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/workflows/conformance.yml) · [Epoch receipts](results/epoch-102-104.jsonl)
 
@@ -12,6 +12,7 @@ Independent checks of Solana transaction IDs, confirmation recovery and Token-20
 | --- | --- | --- | --- | --- |
 | Ordered IDs in single-version blocks | 80 passed | 80 passed | 80 passed | [32 blocks](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50682606572) |
 | Ordered IDs in mixed blocks | 32 passed | 31 passed | 36 passed | [12 blocks](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50684332945) |
+| Filtered ID delivery | 13 direct | 13 via lookup table | 13 direct | [27 comparisons](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50700875189) |
 | Execution status by ID | 24 ok / 24 expected failures | 24 ok / 24 expected failures | 24 ok / 24 expected failures | [144 receipts](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50692941228) |
 | Explicit confirmation retry after socket loss | 2/2 | 2/2 | 2/2 | [6 cases](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50696243598) |
 

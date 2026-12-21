@@ -24,11 +24,31 @@ for(const e of events.filter(e=>e.event==='outcome')){
   epoch.push({slot:String(e.slot),id:receipt.id,version,mode,result:receipt.err?'failed':'ok',
     debit:e.deltas[0],credit:e.deltas[1],withheld:e.deltas[2],cu:receipt.cu,bytes:e.bytes});
 }
-for(const [rows,n] of [[mix,129],[retry,6],[epoch,8]]){
+const filter=[];
+const snapshot=JSON.parse(readFileSync('suite/evidence/filter.json','utf8'));
+for(const block of snapshot.blocks){
+  let cursor=0;
+  block.tags.forEach((tag,i)=>{
+    const [v,match,status]=tag.split('-');
+    if(match!=='in')return;
+    const id=block.expected[cursor++];
+    assert.match(id,v==='2'?/^[a-f0-9]{64}$/:/^[a-f0-9]{128}$/);
+    filter.push({slot:String(block.slot),id,version:version(v),result:status==='fail'?'failed':'ok',
+      index:i+1,rank:cursor,errors:block.errors,source:v==='0'?'Lookup table':'Static key'});
+  });
+  assert.equal(cursor,block.expected.length);
+}
+assert.equal(filter.filter(r=>r.source==='Lookup table').length,13);
+assert.equal(filter.filter(r=>r.result==='failed').length,18);
+assert.equal(snapshot.summary.included,39);
+assert.equal(snapshot.summary.excluded,21);
+assert.equal(snapshot.summary.matched,snapshot.blocks.length);
+assert.ok(snapshot.summary.gap.length>=3);
+for(const [rows,n] of [[filter,39],[mix,129],[retry,6],[epoch,8]]){
   assert.equal(rows.length,n);
   assert.equal(new Set(rows.map(r=>r.id)).size,n);
   for(const r of rows) assert.ok(r.version && /^[a-zA-Z0-9]+$/.test(r.id) && /^\d+$/.test(r.slot));
 }
 mkdirSync('_site',{recursive:true});
 for(const file of ['index.html','style.css','app.js']) copyFileSync('dashboard/'+file,'_site/'+file);
-writeFileSync('_site/data.json',JSON.stringify({mix,retry,epoch}));
+writeFileSync('_site/data.json',JSON.stringify({mix,retry,epoch,filter}));

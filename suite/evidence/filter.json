@@ -1,0 +1,190 @@
+{
+  "summary": {
+    "start": 12,
+    "resume": 16,
+    "end": 25,
+    "gap": [
+      13,
+      14,
+      15
+    ],
+    "slots": 14,
+    "matched": 9,
+    "quiet": 5,
+    "included": 39,
+    "excluded": 21,
+    "alt": 13,
+    "mixed": 6,
+    "comparisons": 27
+  },
+  "blocks": [
+    {
+      "slot": 12,
+      "tags": [
+        "legacy-in-ok"
+      ],
+      "expected": [
+        "3dd40d7eea4ab21e39695cbc369b5eca0815d1ee5d86ec217947fd7317cd3e1ada3334ebe612072ecf30c2fb48ff8291bf1a032dbfb6f136c0ca9bf5a8c8e603"
+      ],
+      "errors": 3
+    },
+    {
+      "slot": 16,
+      "tags": [
+        "0-in-ok"
+      ],
+      "expected": [
+        "fb15b23ee8901ab834ac77b65da0563260228762afbd4a5f2baa91ce1cc69c75dd2407bd1616479a94a30d7234004c6908afa21331ae4e69778a3a4a60205202"
+      ],
+      "errors": 0
+    },
+    {
+      "slot": 18,
+      "tags": [
+        "legacy-in-ok",
+        "2-in-fail",
+        "legacy-in-fail",
+        "0-in-fail",
+        "0-in-ok",
+        "legacy-out-fail",
+        "0-out-fail",
+        "2-in-ok",
+        "2-out-fail"
+      ],
+      "expected": [
+        "505e67f558770b96186dd814c7438db4da02c89c5d533334a0481387446ddea539829eb26094a48c4875c910ed14e1ed69b932dae8f0023d253538a93aad8f05",
+        "d2738cee00e6c5b49d455ccac66efae2a8423c00565f11b5e4fd2ad981027560",
+        "cd6aafcba3b74347b9b37c136a38d35fe71edb5b7edd3651bf8718939f4ff8c61ae757a2cea79702ad0efe8e5f77b2daa834cc73f9f38788e387886e164fc90a",
+        "114f5106acd75f3c07f9e0a095bc0ff2cb9b52f80132fe1fd9849056a11214a2a3a5e8be5534e0fe83693668a9e1c658d6bdff9de92b9c8199dac9c75a127102",
+        "f782167a45781fcffc13b62bf9676679d5422c010b5d44281d731aacd71aebf93a9d1eb08fcb8b773b1726a4bc9033369b577d3e9a8afd8a84d916363755d101",
+        "811217fbd47ff3fa55a78ce6820a82a4cbaa1dd218f8b01176396465102d8d69"
+      ],
+      "errors": 1
+    },
+    {
+      "slot": 19,
+      "tags": [
+        "0-out-ok",
+        "2-in-ok",
+        "2-in-fail",
+        "legacy-in-fail",
+        "0-in-ok",
+        "0-in-fail",
+        "legacy-in-ok",
+        "legacy-out-ok",
+        "2-out-ok"
+      ],
+      "expected": [
+        "840df5c0c3c15439c21508f0a6e993dac98449773f821f84f39b183163e1f31c",
+        "812141f68031686a88501afc9dbf2a30637965ccfb51cf7f7c19c36702493f19",
+        "766a73f18fc44ed2d695b2b17aa0c8c0842f6982067d537e4c8bfa0dbf5b589265456c78523dc5c0e869e5cfeecdc0cbc7c6fe60b2f683329f9aa9742ade8e0c",
+        "31c39b1e8aff4bb8e923dd037c68a51187e4fc3e3d09991e15bf61e5a9055fcd0ded07dc62a76f6828a0aaa02ece2aaff673311ab22a437fd549e35474fc0301",
+        "2b727877d1b370d4fa8c6a8a5a4ad5305350a4fdc91596acfef794dceb79a31d8734b6c79f6005f402693859542fc05ee052e8a52a15de6ba186db414711d109",
+        "87d95957021d25c2d63a37dfd77c67c212e02f236654823c474484530023f649e5836411feb1c7be6cbd64bd0cd34df6fcc71d02e5ac260b6b8659bc2e749603"
+      ],
+      "errors": 3
+    },
+    {
+      "slot": 20,
+      "tags": [
+        "legacy-in-ok",
+        "2-in-ok",
+        "legacy-in-fail",
+        "0-out-fail",
+        "0-in-ok",
+        "0-in-fail",
+        "legacy-out-fail",
+        "2-in-fail",
+        "2-out-fail"
+      ],
+      "expected": [
+        "b3898118b570e02b49f2831d758cc1e3d8d5c7706b1889dfe56d45fc7be7aa7c03e5d156218ef28926ad9300d0b0260a540567e6bcb7741394dd5be29163450e",
+        "81352076927ad4135dade3376102e031ece11e9d27332e1fd4ab29e3be459e35",
+        "89df606bfe1b20565cd814defea3977d0164f441bd17e3de0842e7c473fd1dbaed5ed15cb3f38dcc0afeb1ab6b27cbcbd42bb734419ec25026a33d9a8c15670c",
+        "4f5a445b4f58ffe9c611373e0d1523ed337a42fc2c02bdd6e852c7a3a683808833e763f1cfa80847cf4e08c3ab6eba99f95bf253b3d2cd158613dd77bd920001",
+        "36b432ec1dce7d1f669f0cdf524a9bb9432b35aac4afcb81b724f394c1781672a6398f88f687b2a07ade56950ddbe8dfbfb1946bfcd3e73b29d2d3eea2eb3007",
+        "b96487987060359f171b2295d7866d0fb0da328c551cebebb087bfdde0044dff"
+      ],
+      "errors": 1
+    },
+    {
+      "slot": 22,
+      "tags": [
+        "0-out-ok",
+        "2-in-ok",
+        "2-in-fail",
+        "legacy-in-ok",
+        "legacy-in-fail",
+        "0-in-ok",
+        "0-in-fail",
+        "legacy-out-ok",
+        "2-out-ok"
+      ],
+      "expected": [
+        "61a338c7949ac5ef1bbf381621b17de777268feb75289baf5641f09eefbbae93",
+        "9f863ef99b25aa47f138d9a3ea934b54c0cb42efc844e5e8a8a589637074b48f",
+        "2131990182beffb8deb2e99fdd0610f139effb30579740d5f55732e82820728e95381e2ecd140163222fe998a60696b3f7682bb08d79add2fd69edb865c75e0b",
+        "a050266f252313a97d1bf8b1bb214c7dedf9cb08e5c5dc1b29b2058f69f8af75f45fc2f276cbfaf80a24b5191f6d744fbbfd9d7ce0be11ce22ea945f0820e70c",
+        "0150df0cec53e8a08c8f42fc3c9756df7c9cba3c16c31d4abffd601b8e2726d942c0e92693c18c559bd018756328e4e4026c5bf60c551d5eefe8935a2e18030e",
+        "13fdbf7a29f122da645efe478acd83a78a6a320315aec03f5998f3ff7d1fbd0ea40bc5957b070bf7531cdbe07f5d9b836bc3106ca9eb1a524bf76605db7c6606"
+      ],
+      "errors": 0
+    },
+    {
+      "slot": 23,
+      "tags": [
+        "0-in-fail",
+        "2-in-fail",
+        "legacy-in-ok",
+        "legacy-in-fail",
+        "0-in-ok",
+        "2-in-ok",
+        "legacy-out-fail",
+        "0-out-fail",
+        "2-out-fail"
+      ],
+      "expected": [
+        "f2afc8666b4e5ab65cd43647d8670773799464bea6d82e44c60ec181b0fa6eb09e57e877986022810b312ae849ed212a636a4c0d577d4c38dc6314e5e25df906",
+        "ea6d39627576f90d8f10d296476e5f3c6854fb1a7d941d1e925196ef56e461aa",
+        "a401ef202999a04992fdadbf62d1c0af1f1e30ff1685c140f55cf15d79fffff583f2ec96db6240f0286d50f34b35d38d9de79ca43707a2d2bda40cf7534e1807",
+        "414bff5f17fc4f0c38c4a2ac3387749e6a3723a5d694c7325c34d241e7a18d75d0d44d5874741b2b66303c7fead1bdbf25e4029f0fd227706a4b9a90ec1ef70e",
+        "7f41a210338cb49a45d40011f45ffad80ef4d2e8ff1baaa8aa20ab16baec34d021e7b44d58f5914377f3f63ad43f6aeab5ba17df862dbab178f3440ee0043302",
+        "651b1498d0f9ae40578446560237f992bd48c29f70d08e316b931d6b5402d059"
+      ],
+      "errors": 3
+    },
+    {
+      "slot": 24,
+      "tags": [
+        "2-in-ok",
+        "0-in-ok",
+        "2-in-fail",
+        "legacy-in-fail",
+        "legacy-in-ok",
+        "0-in-fail",
+        "legacy-out-ok",
+        "0-out-ok",
+        "2-out-ok"
+      ],
+      "expected": [
+        "ec6bf8981cb18220a35a9290bbae38cba1ec6df437f3a54888dde545838fc3ab",
+        "82e662b0637027ff8771c0eb15cc927d1f80e5baffa6da3984cd38988aed8ae0d9b7d26f242f28c56b4920566564f252916542c9d7f4dfb277b29acc8596cf09",
+        "7db31f82d8ccb00821a3d51e385f2638da3b1468cebf5a00759b7c5f07d59787",
+        "d9363ffb97e3f4e5752e0ad4fffa40ceeb9e11ffbcd3ed72ebe8ae99be88ce2d5cbfea2cb594d0db7167aaf485e7e1ed21da751caadeab8e3e3652cbe8a7c10d",
+        "c2dad56af23e8d076f108600e02933f53ec944223b525d49e8344b8863638b5eec9736ae324cefd8c4b2dfcee196f299a788cbfd62217d8ed5c54bbe82c2d502",
+        "6373da0fe0ed6690af64beef932a4e918da181e290bb0010419950500aacfbdf849fdbb542a4f370c61899ae8b391dcbc9f513c578f9d414e227b5cb856c3b0e"
+      ],
+      "errors": 1
+    },
+    {
+      "slot": 25,
+      "tags": [
+        "2-in-ok"
+      ],
+      "expected": [
+        "734b8549d924831aa8b84214ca4d201d65776a81f4b6f943a61a826f3741c436"
+      ],
+      "errors": 0
+    }
+  ]
+}
