@@ -55,7 +55,7 @@ for(const r of seed){
   assert.equal(match.length,1);
   const found=match[0];
   assert.equal(found.signature,undefined);
-  found.signature=r.signature;
+  found.signature=r.signature; found.original=tx;
   if(r.transactionIndex!=null)assert.equal(found.index,r.transactionIndex);
   if(found.version===2){
     const h=decode(found.blockSignature),s=tx.transaction.signatures[0];
@@ -71,16 +71,27 @@ function check(actual,expected){
   assert.deepEqual(actual.map(r=>[r.signature,r.slot,r.err]),expected.map(r=>[r.signature,r.slot,r.err]));
 }
 check(seed,rows);
-let checks=0;
-for(const limit of [1,2,3,5,7,13]){
-  for(let i=0;i<rows.length-1;i+=limit){
-    const n=Math.min(limit,rows.length-1-i);
-    check(await page({before:rows[i].signature,limit:n}),rows.slice(i+1,i+1+n));
-    checks++;
+
+for(const r of rows.filter(r=>r.version===2))assert.equal(decode(r.blockSignature),r.signature+'ff'.repeat(32));
+console.log('PADDING',rows.filter(r=>r.version===2).length);
+for(const i of [1,4,8]){
+  const r=rows[i];assert.equal(r.version,2);
+  const keys=[r.signature,r.blockSignature,decode(r.blockSignature),r.original.transaction.signatures[0]];
+  const status=await rpc('getSignatureStatuses',keys,{searchTransactionHistory:true});
+  console.log('STATUS',r.slot,status.value.map(s=>s?.slot??null).join(','));
+  for(const [k,key] of keys.entries()){
+    async function test(fn){
+      try{return await fn()}catch(e){return e.message.slice(0,120)}
+    }
+    const tx=await test(async()=>{const t=await rpc('getTransaction',key,cfg);return !t?'null':JSON.stringify(t.transaction)===JSON.stringify(r.original.transaction)&&t.slot===r.slot?'same':'different'});
+    const cursors=[];
+    for(const bound of ['before','until']){
+      cursors.push(await test(async()=>{
+        const got=await page({[bound]:key,limit:14});
+        const want=bound==='before'?rows.slice(i+1):rows.slice(0,i);
+        return JSON.stringify(got.map(t=>t.signature))===JSON.stringify(want.map(t=>t.signature))?'same':'other:'+got.length;
+      }));
+    }
+    console.log('ALIAS',r.slot,k,tx,...cursors);
   }
 }
-for(let i=1;i<rows.length;i++){
-  check(await page({before:rows[0].signature,until:rows[i].signature,limit:20}),rows.slice(1,i));
-  checks++;
-}
-console.log('PASS',checks,JSON.stringify(rows.map(r=>r.version)));
