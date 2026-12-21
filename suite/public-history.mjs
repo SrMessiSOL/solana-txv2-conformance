@@ -14,12 +14,14 @@ const cfg={commitment:'finalized',maxSupportedTransactionVersion:2,encoding:'jso
 const old=readFileSync('results/epoch-102-104.jsonl','utf8').trim().split('\n').map(JSON.parse);
 const ids=old.filter(r=>r.event==='receipt'&&old.some(e=>e.event==='outcome'&&e.label===r.label));
 console.log('CHAIN',await rpc('getGenesisHash'),await rpc('getSlot'),await rpc('getFirstAvailableBlock'));
+let payer;
 for(const r of ids){
   const tx=await rpc('getTransaction',r.id,cfg);
   console.log('OLD',r.slot,tx?.slot,tx?.version);
+  if(tx)payer??=tx.transaction.message.accountKeys[0];
   if(tx)assert.equal(tx.slot,r.slot);
 }
-const address='11111111111111111111111111111111';
+const address=payer; assert.ok(address);
 const page=o=>rpc('getSignaturesForAddress',address,{commitment:'finalized',...o});
 const seed=await page({limit:14});
 console.log('SEED',JSON.stringify(seed.map(r=>[r.slot,r.signature.length,r.transactionIndex])));
@@ -32,11 +34,21 @@ for(const slot of new Set(seed.map(r=>r.slot))){
   assert.equal(b.transactions.length,s.signatures.length);
   b.transactions.forEach(({transaction:t,meta,version},i)=>{
     const keys=[...t.message.accountKeys,...Object.values(meta.loadedAddresses??{}).flat()];
-    if(keys.includes(address))ref.push({slot,version,index:i,signature:s.signatures[i],err:meta.err});
+    if(keys.includes(address))ref.push({slot,version,index:i,blockSignature:s.signatures[i],transaction:t,err:meta.err});
   });
 }
 ref.sort((a,b)=>b.slot-a.slot||b.index-a.index);
-console.log('BLOCKS',JSON.stringify(ref.slice(0,16)));
+for(const r of seed){
+  const tx=await rpc('getTransaction',r.signature,cfg);
+  assert.equal(tx.slot,r.slot);
+  const match=ref.filter(e=>e.slot===r.slot&&JSON.stringify(e.transaction)===JSON.stringify(tx.transaction));
+  assert.equal(match.length,1);
+  const found=match[0];
+  assert.equal(found.signature,undefined);
+  found.signature=r.signature;
+  if(r.transactionIndex!=null)assert.equal(found.index,r.transactionIndex);
+  console.log('MATCH',r.slot,found.version,r.signature.length,found.blockSignature.length,found.blockSignature===tx.transaction.signatures[0],ids.some(x=>x.id===r.signature));
+}
 const start=ref.findIndex(r=>r.signature===seed[0].signature);
 assert.ok(start>=0);
 const rows=ref.slice(start,start+seed.length);
