@@ -53,3 +53,13 @@ See the workflow for the Ubuntu build packages. CI tries the [original validator
 Run `bash suite/run.sh history PATH_TO_KIT` with the same validator setup as filter. Compare Kit getSignaturesForAddress pages against full blocks sorted by descending slot and transaction index. Each of six walks includes a terminal empty page. Single bounds cover all 39 IDs and 26 additional hex aliases in each direction. Paired exclusive bounds span rank differences of 1, 2, 5 and 9. The split across slots varies with scheduling.
 
 [Recorded run](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50701503714) · [Reference rows and counts](evidence/history.json)
+
+## Replay saved cursors across validator restarts
+
+[Recorded replay](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50725839066) · [Candidate build](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50724585860) · [Data](evidence/migration.json)
+
+The manual **Rebuild and replay saved cursors** workflow builds both local validators from source. The recorded run reused pinned binaries. The base is [6f54b247](https://github.com/apfitzge/agave/commit/6f54b247b0a5ebcf26bf4ed6cc4bca1f69ffb5d7). The candidate applies [#13](https://github.com/apfitzge/agave/pull/13) at 17715c48 and the transaction-status change from [#18](https://github.com/apfitzge/agave/pull/18) at 20596eba. This combination is experimental. Public Edgenet deployment and provider behavior remain unverified.
+
+The fixture records 39 finalized transfers, including 18 expected failures. The same ledger directory is opened three times with the base binary and once with the candidate. Each phase verifies genesis and historical block hashes before replaying saved IDs against getTransaction, getSignatureStatuses with historical search, and both exclusive getSignaturesForAddress bounds. Each bound is compared with the expected ordered slice. The padded hex input is synthesized from the ID plus 32 FF bytes. The saved Base58 input comes directly from getBlock in signatures mode.
+
+READY samples use finalized commitment unless marked confirmed. The first probe runs after the health endpoint responds and the finalized slot reaches the recorded transaction slot. Calls within a sample are concurrent and are not atomic. The before cursor points to an interior TxV2 record. The minimum context slot is the newest finalized fixture slot. A -32016 response lets a consumer retry without advancing its checkpoint. Sample times are approximate and depend on startup timing. The observed empty history also occurred on unchanged restarts. This does not establish a TxV2-specific fault or a guarantee about readiness on a multi-validator network.

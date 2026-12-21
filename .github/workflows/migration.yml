@@ -1,0 +1,72 @@
+name: Rebuild and replay saved cursors
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        variant: [base, candidate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: ${{ matrix.variant == 'base' && 'apfitzge/agave' || '0xNyk/agave-block-production' }}
+          ref: ${{ matrix.variant == 'base' && '6f54b247b0a5ebcf26bf4ed6cc4bca1f69ffb5d7' || '17715c481b53be67547855dedf6e84eeaa151dcd' }}
+          persist-credentials: false
+      - env:
+          CARGO_PROFILE_DEV_DEBUG: 0
+          CARGO_INCREMENTAL: 0
+          CARGO_NET_GIT_FETCH_WITH_CLI: true
+        run: |
+          if [[ "${{ matrix.variant }}" == candidate ]]; then
+            git fetch --depth=1 origin 6f54b247b0a5ebcf26bf4ed6cc4bca1f69ffb5d7
+            git fetch --depth=1 origin 20596eba44ae39ce3aadfdb71b208577b254dada
+            git diff --binary 6f54b247b0a5ebcf26bf4ed6cc4bca1f69ffb5d7 FETCH_HEAD -- transaction-status/src/lib.rs | git apply
+            git diff --stat
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y libclang-dev libprotobuf-dev libssl-dev libudev-dev protobuf-compiler zlib1g-dev
+          cargo build --locked -j 4 --package agave-validator --bin solana-test-validator
+          target/debug/solana-test-validator --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.variant }}
+          path: target/debug/solana-test-validator
+          retention-days: 7
+  replay:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: 0xNyk/kit
+          ref: 295fd8086146c07d8963ef3413e90bb5b4e2d1b3
+          path: kit
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: base
+          path: kit/.agave-tx-v2/bin
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate
+          path: candidate
+      - run: npm install -g pnpm@10.34.9 tsx@4.21.0
+      - run: bash suite/migration.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: migration-evidence
+          path: |
+            cursors.json
+            history.log
+          retention-days: 30

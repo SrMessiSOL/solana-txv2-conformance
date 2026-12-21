@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const repo = 'https://github.com/SrMessiSOL/solana-txv2-conformance';
 const views = {
+ migration: {"title":"Saved cursors across restarts","run":50725839066,"metrics":[[39,"Transactions"],[13,"Block IDs changed"],["52/52","Old Base58 checks passed"],[52,"Padded hex requests rejected"]],"note":"Choose a TxV2 row to compare the saved getBlock key with the ID returned after applying PRs #13 and #18. Search accepts either value.","method":"One local ledger, three unchanged restarts and one experimental upgrade. Checks cover before, until, transaction lookup and status. After history recovered, all 39 canonical IDs and all 13 saved TxV2 Base58 keys worked. The padded hex inputs were synthetic. See READY in the run for startup samples."},
  history: {"title":"Address history pagination","run":50701503714,"metrics":[["365/365","RPC checks passed"],[39,"Transactions"],[57,"Same-slot ranges"],[82,"Cross-slot ranges"]],"note":"Browse the reference history from newest to oldest. Rank stays fixed when filtering.","method":"Six complete walks used page sizes 1, 2, 3, 5, 7 and 13. Each response was checked against full blocks, including 18 expected failures. We tested exclusive before and until bounds individually and together, plus hex aliases for legacy and v0 signatures. Counts describe this recorded run."},
  filter: {"title":"Account-filtered IDs","run":50700875189,"metrics":[[39,"Matching IDs"],[21,"Unrelated transfers excluded"],[13,"Lookup table matches"],["27/27","Order checks passed"]],"note":"Only transactions mentioning the watched account appear here. Select an ID to compare its original block position with its filtered position.","method":"Three ID-only subscriptions watched the same account with different reward settings. The watched account was loaded through an address lookup table in v0 and directly referenced in legacy and TxV2. 5 blocks had no matching transactions. A v0 match resumed delivery after 3 consecutive nonmatching blocks. The snapshot contains matching IDs only. Expected failures are deliberate insufficient-funds transfers."},
  mix: {
@@ -33,11 +34,32 @@ function switchView(){
  rows=data[view];
  versions=view==='epoch'?['Ed25519','ML-DSA-44']:['Legacy','v0','TxV2'];
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
- $('env').innerHTML='<strong>'+(view==='epoch'?'Public Edgenet':'Local Agave')+'</strong> Recorded Dec '+(view==='epoch'?'19':'20')+', 2026';
+ $('env').innerHTML='<strong>'+(view==='epoch'?'Public Edgenet':'Local Agave')+'</strong> Recorded Dec '+(view==='migration'?'21':view==='epoch'?'19':'20')+', 2026';
  $('run').href=repo+'/actions/runs/'+v.run;
  $('title').textContent=v.title;
  $('note').textContent=v.note;
  $('method').textContent=v.method;
+ $('startup').hidden=view!=='migration';
+ if(view==='migration'){
+   const groups=[];
+   for(const sample of data.samples){
+     if(sample.seconds===0)groups.push([]);
+     groups.at(-1).push(sample);
+   }
+   $('round').replaceChildren(...groups.map(([s],i)=>new Option(s.phase==='patched'?'Patched build':'Control '+(i+1),i)));
+   $('round').onchange=()=>{
+     const group=groups[Number($('round').value)];
+     $('readings').replaceChildren();
+     for(const s of group){
+       const row=$('readings').insertRow();
+       for(const cell of [s.seconds+' s',s.health,s.hist,s.cursor,s.guardedCursor]){
+         row.insertCell().textContent=cell===-32016?'−32016 · retry':String(cell);
+       }
+     }
+     $('expected').textContent='Expected '+(38-group[0].marker)+' records after the saved cursor. The minimum context slot was '+group[0].slot+'. Times are sampling offsets from the first probe.';
+   };
+   $('round').onchange();
+ }
  $('metrics').innerHTML=v.metrics.map(([n,l])=>'<div class="metric"><b>'+n+'</b><span>'+l+'</span></div>').join('');
  $('version').replaceChildren(new Option(view==='epoch'?'All signers':'All versions',''),...versions.map(x=>new Option(x,x)));
  $('key').innerHTML=versions.map((x,i)=>'<span><i class="v'+i+'"></i>'+x+'</span>').join('')+(['mix','filter'].includes(view)?'<span>✓ Success</span><span>× Expected failure</span>':'');
@@ -52,7 +74,7 @@ function render(){
  const q=$('query').value.trim().toLowerCase();
  matches=rows.filter(r=>(!$('version').value||r.version===$('version').value)&&
   (!$('result').value||r.result===$('result').value)&&
-  (!q||(q.startsWith('#')?r.slot===q.slice(1):r.slot===q||r.id.toLowerCase().includes(q))));
+  (!q||(q.startsWith('#')?r.slot===q.slice(1):r.slot===q||r.id.toLowerCase().includes(q)||r.oldKey?.toLowerCase().includes(q))));
  if(!matches.includes(selected))selected=matches[0];
  $('count').textContent=matches.length+' of '+rows.length+' records';
  $('csv').disabled=!matches.length;
@@ -83,7 +105,7 @@ function render(){
    b.textContent=r.result==='ok'?'✓':'×';
   }else{
    b.className='record';
-   b.innerHTML='<span>#'+r.slot+'</span><b class="'+color(r)+'">'+r.version+'</b><span>'+(view==='history'?'Rank '+r.rank:modeName[r.mode]||'Retry')+'</span><span>'+outcome(r)+'</span>';
+   b.innerHTML='<span>#'+r.slot+'</span><b class="'+color(r)+'">'+r.version+'</b><span>'+(['history','migration'].includes(view)?'Rank '+r.rank:modeName[r.mode]||'Retry')+'</span><span>'+outcome(r)+'</span>';
   }
   b.onclick=()=>inspect(r);
   parent.append(b);
@@ -93,7 +115,7 @@ function render(){
 function inspect(r){
  selected=r;
  document.querySelectorAll('#grid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===r.id));
- const info=view==='history'?'History rank '+r.rank+' · Block position '+r.index:view==='filter'?'Block position '+r.index+' · Filtered position '+r.rank+'<br>'+r.source+' · '+r.errors+' of 3 streams reported transient errors for this slot.':view==='mix'?'Position '+r.index+' in block · '+r.errors+' of 3 streams reported transient errors in this slot. All delivered the block.':
+ const info=view==='migration'?(r.version==='TxV2'?'Saved Base58 key · still accepted<code>'+r.oldKey+'</code>Patched getBlock returns the ID below.':'The block key stayed unchanged.') :view==='history'?'History rank '+r.rank+' · Block position '+r.index:view==='filter'?'Block position '+r.index+' · Filtered position '+r.rank+'<br>'+r.source+' · '+r.errors+' of 3 streams reported transient errors for this slot.':view==='mix'?'Position '+r.index+' in block · '+r.errors+' of 3 streams reported transient errors in this slot. All delivered the block.':
  view==='retry'?'Socket closed → explicit retry → finalized. '+(r.result==='failed'?'Instruction 0 returned custom error 1.':'The transfer succeeded.'):
  modeName[r.mode]+' · '+r.bytes+' bytes · '+r.cu+' CU<br>Debited '+r.debit+' · Credited '+r.credit+' · Withheld '+r.withheld;
  $('detail').innerHTML='<div class="label">Slot '+r.slot+'</div><h2>'+r.version+'</h2><strong>'+outcome(r)+'</strong><p>'+info+'</p><div class="label">Transaction ID</div><code>'+r.id+'</code><button id="copy">Copy ID</button>'+
@@ -113,7 +135,7 @@ $('csv').onclick=()=>{
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $('reset').onclick=reset;
-fetch('./data.json?v=history1').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
+fetch('./data.json?v=migration2').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
  data=d;
  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.view});
  window.onhashchange=switchView;

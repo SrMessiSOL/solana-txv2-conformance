@@ -48,11 +48,26 @@ const saved=JSON.parse(readFileSync('suite/evidence/history.json','utf8'));
 assert.equal(Object.values(saved.stats).reduce((n,s)=>{assert.equal(s.passed,s.tested);return n+s.tested},0),365);
 const history=saved.rows.map((r,i)=>({slot:String(r.slot),index:r.index+1,rank:i+1,id:r.id,version:version(r.version),result:r.err?'failed':'ok'}));
 assert.equal(history.filter(r=>r.result==='failed').length,18);
-for(const [rows,n] of [[history,39],[filter,39],[mix,129],[retry,6],[epoch,8]]){
+const replay=JSON.parse(readFileSync('suite/evidence/migration.json','utf8'));
+assert.deepEqual(replay.stats.map(s=>s.phase),['capture','control','control','control','patched']);
+for(const s of replay.stats){
+  assert.equal(s.canonical,156);
+  assert.equal(s.base58,52);
+  assert.equal(s.preV2Hex,104);
+  assert.equal(s.rejected,s.phase==='patched'?52:0);
+  assert.equal(s.changed,s.phase==='patched'?13:0);
+  assert.equal(s.paddedHex+s.rejected,52);
+}
+const migration=replay.rows.map((r,i)=>{
+  assert.match(r.blockKey,/^[1-9A-HJ-NP-Za-km-z]+$/);
+  assert.equal(r.blockKey!==r.id,r.version===2);
+  return {id:r.id,slot:String(r.slot),index:r.index+1,rank:i+1,version:version(r.version),result:r.err?'failed':'ok',oldKey:r.blockKey};
+});
+for(const [rows,n] of [[migration,39],[history,39],[filter,39],[mix,129],[retry,6],[epoch,8]]){
   assert.equal(rows.length,n);
   assert.equal(new Set(rows.map(r=>r.id)).size,n);
   for(const r of rows) assert.ok(r.version && /^[a-zA-Z0-9]+$/.test(r.id) && /^\d+$/.test(r.slot));
 }
 mkdirSync('_site',{recursive:true});
 for(const file of ['index.html','style.css','app.js']) copyFileSync('dashboard/'+file,'_site/'+file);
-writeFileSync('_site/data.json',JSON.stringify({mix,retry,epoch,filter,history}));
+writeFileSync('_site/data.json',JSON.stringify({mix,retry,epoch,filter,history,migration,samples:replay.samples}));
