@@ -46,3 +46,10 @@ See the workflow for the Ubuntu build packages. CI tries the [original validator
 - **[Recovery](retry.ts)** disconnects a loopback proxy after submission. A case counts only when the status immediately after the cut is absent or processed. HTTP verifies the confirmed receipt during the outage. The original confirmation must reject with a closed-channel error. The application explicitly retries confirmation on the same client and checks the result without resending that transaction. If the cut was too late, a fresh case is attempted, up to four times. This does not test automatic reconnection.
 
 - **[Account filtering](filter.ts)** compares three filtered ID streams with locally signed transactions in full-block order. Matching v0 recipients must appear in loaded writable addresses and be absent from the wire. At least three unmatched blocks must precede a new v0 match. The test rejects missing, duplicate or unrelated deliveries during the observation window. [Recorded run](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50700875189)
+
+
+## Address history pagination
+
+Run `bash suite/run.sh history PATH_TO_KIT` with the same validator setup as filter. Compare Kit getSignaturesForAddress pages against full blocks sorted by descending slot and transaction index. Each of six walks includes a terminal empty page. Single bounds cover all 39 IDs and 26 additional hex aliases in each direction. Paired exclusive bounds span rank differences of 1, 2, 5 and 9. The split across slots varies with scheduling.
+
+[Recorded run](https://github.com/SrMessiSOL/solana-txv2-conformance/actions/runs/50701503714) · [Reference rows and counts](evidence/history.json)

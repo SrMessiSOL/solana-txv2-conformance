@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const repo = 'https://github.com/SrMessiSOL/solana-txv2-conformance';
 const views = {
+ history: {"title":"Address history pagination","run":50701503714,"metrics":[["365/365","RPC checks passed"],[39,"Transactions"],[57,"Same-slot ranges"],[82,"Cross-slot ranges"]],"note":"Browse the reference history from newest to oldest. Rank stays fixed when filtering.","method":"Six complete walks used page sizes 1, 2, 3, 5, 7 and 13. Each response was checked against full blocks, including 18 expected failures. We tested exclusive before and until bounds individually and together, plus hex aliases for legacy and v0 signatures. Counts describe this recorded run."},
  filter: {"title":"Account-filtered IDs","run":50700875189,"metrics":[[39,"Matching IDs"],[21,"Unrelated transfers excluded"],[13,"Lookup table matches"],["27/27","Order checks passed"]],"note":"Only transactions mentioning the watched account appear here. Select an ID to compare its original block position with its filtered position.","method":"Three ID-only subscriptions watched the same account with different reward settings. The watched account was loaded through an address lookup table in v0 and directly referenced in legacy and TxV2. 5 blocks had no matching transactions. A v0 match resumed delivery after 3 consecutive nonmatching blocks. The snapshot contains matching IDs only. Expected failures are deliberate insufficient-funds transfers."},
  mix: {
   title:'Block order',run:50692941228,
@@ -82,7 +83,7 @@ function render(){
    b.textContent=r.result==='ok'?'✓':'×';
   }else{
    b.className='record';
-   b.innerHTML='<span>#'+r.slot+'</span><b class="'+color(r)+'">'+r.version+'</b><span>'+(modeName[r.mode]||'Retry')+'</span><span>'+outcome(r)+'</span>';
+   b.innerHTML='<span>#'+r.slot+'</span><b class="'+color(r)+'">'+r.version+'</b><span>'+(view==='history'?'Rank '+r.rank:modeName[r.mode]||'Retry')+'</span><span>'+outcome(r)+'</span>';
   }
   b.onclick=()=>inspect(r);
   parent.append(b);
@@ -92,7 +93,7 @@ function render(){
 function inspect(r){
  selected=r;
  document.querySelectorAll('#grid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===r.id));
- const info=view==='filter'?'Block position '+r.index+' · Filtered position '+r.rank+'<br>'+r.source+' · '+r.errors+' of 3 streams reported transient errors for this slot.':view==='mix'?'Position '+r.index+' in block · '+r.errors+' of 3 streams reported transient errors in this slot. All delivered the block.':
+ const info=view==='history'?'History rank '+r.rank+' · Block position '+r.index:view==='filter'?'Block position '+r.index+' · Filtered position '+r.rank+'<br>'+r.source+' · '+r.errors+' of 3 streams reported transient errors for this slot.':view==='mix'?'Position '+r.index+' in block · '+r.errors+' of 3 streams reported transient errors in this slot. All delivered the block.':
  view==='retry'?'Socket closed → explicit retry → finalized. '+(r.result==='failed'?'Instruction 0 returned custom error 1.':'The transfer succeeded.'):
  modeName[r.mode]+' · '+r.bytes+' bytes · '+r.cu+' CU<br>Debited '+r.debit+' · Credited '+r.credit+' · Withheld '+r.withheld;
  $('detail').innerHTML='<div class="label">Slot '+r.slot+'</div><h2>'+r.version+'</h2><strong>'+outcome(r)+'</strong><p>'+info+'</p><div class="label">Transaction ID</div><code>'+r.id+'</code><button id="copy">Copy ID</button>'+

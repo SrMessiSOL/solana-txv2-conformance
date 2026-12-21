@@ -44,11 +44,15 @@ assert.equal(snapshot.summary.included,39);
 assert.equal(snapshot.summary.excluded,21);
 assert.equal(snapshot.summary.matched,snapshot.blocks.length);
 assert.ok(snapshot.summary.gap.length>=3);
-for(const [rows,n] of [[filter,39],[mix,129],[retry,6],[epoch,8]]){
+const saved=JSON.parse(readFileSync('suite/evidence/history.json','utf8'));
+assert.equal(Object.values(saved.stats).reduce((n,s)=>{assert.equal(s.passed,s.tested);return n+s.tested},0),365);
+const history=saved.rows.map((r,i)=>({slot:String(r.slot),index:r.index+1,rank:i+1,id:r.id,version:version(r.version),result:r.err?'failed':'ok'}));
+assert.equal(history.filter(r=>r.result==='failed').length,18);
+for(const [rows,n] of [[history,39],[filter,39],[mix,129],[retry,6],[epoch,8]]){
   assert.equal(rows.length,n);
   assert.equal(new Set(rows.map(r=>r.id)).size,n);
   for(const r of rows) assert.ok(r.version && /^[a-zA-Z0-9]+$/.test(r.id) && /^\d+$/.test(r.slot));
 }
 mkdirSync('_site',{recursive:true});
 for(const file of ['index.html','style.css','app.js']) copyFileSync('dashboard/'+file,'_site/'+file);
-writeFileSync('_site/data.json',JSON.stringify({mix,retry,epoch,filter}));
+writeFileSync('_site/data.json',JSON.stringify({mix,retry,epoch,filter,history}));
