@@ -22,7 +22,10 @@ function restart_validator(){
     if curl -fs http://127.0.0.1:18899/health | grep -qx ok; then break; fi
     sleep 1
   done
-  timeout 120 node "$root/suite/migration.mjs" "$phase"
+  timeout 180 node "$root/suite/migration.mjs" "$phase" || {
+    grep -Ei 'replay|snapshot|root slot|blockstore|purge|error' "$ledger/validator.log" | tail -35 || true
+    exit 1
+  }
   kill "$pid"
   wait "$pid" || true
   trap - EXIT

@@ -27,6 +27,23 @@ const genesis=await rpc('getGenesisHash');
 if(capture)snapshot.genesis=genesis;
 assert.equal(genesis,snapshot.genesis);
 while(await rpc('getSlot',confirmed)<rows[0].slot)await sleep(350);
+if(!capture){
+  const r=rows[0], started=Date.now();
+  async function read(fn){try{return await fn()}catch(e){return e.code??e.message}}
+  for(const seconds of [0,2,5,10,20,40,70]){
+    await sleep(Math.max(0,seconds*1000-(Date.now()-started)));
+    const [tip,first,blocks,block,tx,status,hist]=await Promise.all([
+      rpc('getSlot',confirmed),rpc('getFirstAvailableBlock'),
+      read(async()=> (await rpc('getBlocks',rows.at(-1).slot,r.slot,confirmed)).length),
+      read(async()=> (await rpc('getBlock',r.slot,{...cfg,transactionDetails:'signatures',rewards:false})).blockhash),
+      read(async()=> (await rpc('getTransaction',r.id,cfg))?.slot??null),
+      read(async()=> (await rpc('getSignatureStatuses',[r.id],{searchTransactionHistory:true})).value[0]?.slot??null),
+      read(async()=> (await rpc('getSignaturesForAddress',address,confirmed)).length)
+    ]);
+    console.log('READY',JSON.stringify({phase,seconds,tip,first,blocks,block,tx,status,hist,slot:r.slot}));
+    if(block===snapshot.blocks[r.slot]&&tx===r.slot&&hist===rows.length)break;
+  }
+}
 const stats={phase,blocks:0,changed:0,canonical:0,base58:0,preV2Hex:0,paddedHex:0,rejected:0};
 for(const slot of new Set(rows.map(r=>r.slot))){
   const b=await rpc('getBlock',slot,{...cfg,transactionDetails:'signatures',rewards:false});
