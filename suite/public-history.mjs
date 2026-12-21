@@ -38,6 +38,16 @@ for(const slot of new Set(seed.map(r=>r.slot))){
   });
 }
 ref.sort((a,b)=>b.slot-a.slot||b.index-a.index);
+function decode(value){
+  let n=0n;
+  for(const ch of value){
+    const i='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'.indexOf(ch);
+    assert.ok(i>=0);
+    n=n*58n+BigInt(i);
+  }
+  const h=n.toString(16);
+  return '00'.repeat(value.match(/^1*/)[0].length)+(n?h.padStart(h.length+h.length%2,'0'):'');
+}
 for(const r of seed){
   const tx=await rpc('getTransaction',r.signature,cfg);
   assert.equal(tx.slot,r.slot);
@@ -47,6 +57,11 @@ for(const r of seed){
   assert.equal(found.signature,undefined);
   found.signature=r.signature;
   if(r.transactionIndex!=null)assert.equal(found.index,r.transactionIndex);
+  if(found.version===2){
+    const h=decode(found.blockSignature),s=tx.transaction.signatures[0];
+    console.log('BYTES',r.slot,h.length,s?.length,h.startsWith(r.signature),h.endsWith(r.signature),h===s,h===r.signature.repeat(2),h===r.signature+'0'.repeat(64),h==='0'.repeat(64)+r.signature);
+    if(r===seed[0])console.log('EXAMPLE',r.signature,h,String(s).slice(0,128));
+  }
   console.log('MATCH',r.slot,found.version,r.signature.length,found.blockSignature.length,found.blockSignature===tx.transaction.signatures[0],ids.some(x=>x.id===r.signature));
 }
 const start=ref.findIndex(r=>r.signature===seed[0].signature);
