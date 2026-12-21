@@ -113,7 +113,7 @@ $('csv').onclick=()=>{
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $('reset').onclick=reset;
-fetch('./data.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
+fetch('./data.json?v=history1').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
  data=d;
  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.view});
  window.onhashchange=switchView;
