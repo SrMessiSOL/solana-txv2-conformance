@@ -1,0 +1,33 @@
+name: Surfpool cursor patch
+on:
+  push:
+    branches: [verify/txv2-cursors]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_INCREMENTAL: 0
+      CARGO_NET_GIT_FETCH_WITH_CLI: true
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: solana-foundation/surfpool
+          ref: 5064a403991ae1b4ab70ba9755c711c60e15262d
+          path: upstream
+          persist-credentials: false
+      - working-directory: upstream
+        run: |
+          git apply --check ../suite/cursors.patch
+          git apply ../suite/cursors.patch
+          git diff --check
+          sudo apt-get update -qq
+          sudo apt-get install -y libudev-dev protobuf-compiler libssl-dev libclang-dev
+          cargo test --locked -j 4 -p surfpool-core --lib txv2_ 
+          cargo test --locked -j 4 -p surfpool-core --lib signatures_for_address

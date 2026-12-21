@@ -1,0 +1,179 @@
+diff --git a/crates/core/src/rpc/full.rs b/crates/core/src/rpc/full.rs
+--- a/crates/core/src/rpc/full.rs
++++ b/crates/core/src/rpc/full.rs
+@@ -201,6 +201,14 @@
+     pub pagination_token: Option<String>,
+ }
+ 
++// Only remote history can contain TxV2 IDs. Keep the original cursors in the
++// RPC config for local boundary selection and forwarding.
++fn legacy_cursor(cursor: Option<String>, remote: bool) -> Option<String> {
++    cursor.filter(|id| {
++        !(remote && id.len() == 64 && id.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')))
++    })
++}
++
+ #[rpc]
+ pub trait Full {
+     type Metadata;
+@@ -2439,11 +2447,6 @@
+             limit,
+             ..
+         } = config.clone().unwrap_or_default();
+-        let pubkey =
+-            match verify_and_parse_signatures_for_address_params(address, before, until, limit) {
+-                Ok((pubkey, ..)) => pubkey,
+-                Err(e) => return Box::pin(async move { Err(e) }),
+-            };
+         let SurfnetRpcContext {
+             svm_locker,
+             remote_ctx,
+@@ -2451,6 +2454,13 @@
+             Ok(res) => res,
+             Err(e) => return e.into(),
+         };
++        let before = legacy_cursor(before, remote_ctx.is_some());
++        let until = legacy_cursor(until, remote_ctx.is_some());
++        let pubkey =
++            match verify_and_parse_signatures_for_address_params(address, before, until, limit) {
++                Ok((pubkey, ..)) => pubkey,
++                Err(e) => return Box::pin(async move { Err(e) }),
++            };
+ 
+         Box::pin(async move {
+             let commitment = config.as_ref().and_then(|config| config.commitment);
+@@ -3009,6 +3019,16 @@
+ 
+ #[cfg(test)]
+ mod tests {
++    #[test]
++    fn txv2_cursor_validation_is_remote_only() {
++        let id = "af09".repeat(16);
++        assert_eq!(legacy_cursor(Some(id.clone()), true), None);
++        assert_eq!(legacy_cursor(Some(id.clone()), false), Some(id));
++        for other in ["A".repeat(64), "g".repeat(64), "a".repeat(63), "a".repeat(65)] {
++            assert_eq!(legacy_cursor(Some(other.clone()), true), Some(other));
++        }
++    }
++
+     pub const LAMPORTS_PER_SOL: u64 = 1_000_000_000;
+ 
+     use std::{
+diff --git a/crates/core/src/surfnet/remote.rs b/crates/core/src/surfnet/remote.rs
+--- a/crates/core/src/surfnet/remote.rs
++++ b/crates/core/src/surfnet/remote.rs
+@@ -0,7 +0,6 @@
+-    str::FromStr,
+     sync::{Arc, OnceLock},
+     time::Duration,
+ };
+@@ -12,7 +11,7 @@
+ use solana_account_decoder::UiAccount;
+ use solana_client::{
+     nonblocking::rpc_client::RpcClient,
+-    rpc_client::{GetConfirmedSignaturesForAddress2Config, RpcClientConfig},
++    rpc_client::RpcClientConfig,
+     rpc_config::{
+         RpcAccountInfoConfig, RpcBlockConfig, RpcLargestAccountsConfig, RpcProgramAccountsConfig,
+         RpcSignaturesForAddressConfig, RpcTokenAccountsFilter, RpcTransactionConfig,
+@@ -784,23 +783,15 @@
+         pubkey: &Pubkey,
+         config: Option<&RpcSignaturesForAddressConfig>,
+     ) -> SurfpoolResult<Vec<RpcConfirmedTransactionStatusWithSignature>> {
+-        let c = match config {
+-            Some(c) => GetConfirmedSignaturesForAddress2Config {
+-                before: c
+-                    .before
+-                    .as_deref()
+-                    .and_then(|s| Signature::from_str(&s).ok()),
+-                commitment: c.commitment,
+-                limit: c.limit,
+-                until: c
+-                    .until
+-                    .as_deref()
+-                    .and_then(|s| Signature::from_str(&s).ok()),
+-            },
+-            _ => GetConfirmedSignaturesForAddress2Config::default(),
+-        };
+-        self.client
+-            .get_signatures_for_address_with_config(pubkey, c)
++        // The typed client limits both cursors to legacy signatures.
++        let mut config = config.cloned().unwrap_or_default();
++        config.min_context_slot = None;
++        config.commitment = Some(config.commitment.unwrap_or_else(|| self.client.commitment()));
++        self.client
++            .send(
++                RpcRequest::GetSignaturesForAddress,
++                json!([pubkey.to_string(), config]),
++            )
+             .await
+             .map_err(SurfpoolError::get_signatures_for_address)
+     }
+@@ -836,6 +827,7 @@
+ 
+ #[cfg(test)]
+ mod tests {
++    use std::str::FromStr;
+     use std::sync::{
+         Arc, Mutex,
+         atomic::{AtomicUsize, Ordering},
+@@ -1150,10 +1142,14 @@
+             request: RpcRequest,
+             params: serde_json::Value,
+         ) -> ClientResult<serde_json::Value> {
+-            self.requests
+-                .lock()
+-                .expect("request recorder mutex should not be poisoned")
+-                .push((request, params));
++            let history = request == RpcRequest::GetSignaturesForAddress;
++            self.requests
++                .lock()
++                .expect("request recorder mutex should not be poisoned")
++                .push((request, params));
++            if history {
++                return Ok(json!([]));
++            }
+             Ok(json!({
+                 "context": { "slot": 1 },
+                 "value": [null],
+@@ -1169,6 +1165,40 @@
+         }
+     }
+ 
++    #[tokio::test]
++    async fn txv2_history_forwards_both_cursor_formats() {
++        let requests = Arc::new(Mutex::new(Vec::new()));
++        let client = SurfnetRemoteClient {
++            client: RpcClient::new_sender(
++                RecordsRequests {
++                    requests: Arc::clone(&requests),
++                },
++                RpcClientConfig::default(),
++            )
++            .into(),
++        };
++        let id = "af09".repeat(16);
++        let legacy = Signature::new_unique().to_string();
++        for (before, until) in [(&id, &legacy), (&legacy, &id)] {
++            let config = RpcSignaturesForAddressConfig {
++                before: Some(before.clone()),
++                until: Some(until.clone()),
++                limit: Some(5),
++                commitment: Some(CommitmentConfig::confirmed()),
++                ..Default::default()
++            };
++            client
++                .get_signatures_for_address(&Pubkey::new_unique(), Some(&config))
++                .await
++                .unwrap();
++            let (_, params) = requests.lock().unwrap().pop().unwrap();
++            assert_eq!(params[1]["before"], before.as_str());
++            assert_eq!(params[1]["until"], until.as_str());
++            assert_eq!(params[1]["limit"], 5);
++            assert_eq!(params[1]["commitment"], "confirmed");
++        }
++    }
++
+     #[tokio::test]
+     async fn multiple_account_fetch_uses_the_requested_commitment() {
+         let requests = Arc::new(Mutex::new(Vec::new()));
