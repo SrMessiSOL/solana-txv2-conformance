@@ -62,7 +62,9 @@ diff --git a/crates/core/src/rpc/full.rs b/crates/core/src/rpc/full.rs
 diff --git a/crates/core/src/surfnet/remote.rs b/crates/core/src/surfnet/remote.rs
 --- a/crates/core/src/surfnet/remote.rs
 +++ b/crates/core/src/surfnet/remote.rs
-@@ -0,7 +0,6 @@
+@@ -1,6 +1,5 @@
+ use std::{
+     collections::HashMap,
 -    str::FromStr,
      sync::{Arc, OnceLock},
      time::Duration,
