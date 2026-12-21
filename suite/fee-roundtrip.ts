@@ -6,6 +6,7 @@ import * as base from './compile/v1/base';
 import * as head from './compile/v1/config';
 async function main(){
 const rows=readFileSync('../results/epoch-102-104.jsonl','utf8').trim().split('\n').map(l=>JSON.parse(l)).filter(x=>x.event==='receipt');
+rows.push(...[{"label":"SIMD-0784 2-of-3","slot":1393817,"id":"839643e0a24cb47c03c649cba86b3cecc6c0b454ce539b3195302a20a196c820"},{"label":"SIMD-0784 3-of-5","slot":1393825,"id":"d10af23da5a4980ae815c321aaa3dd1d5f822ff39262d18cd9c4507632ad11f7"}]);
 for(const r of rows){
  await new Promise(res=>setTimeout(res,450));
  const response=await fetch('https://edgenet.solana.com',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getTransaction',params:[r.id,{encoding:'base64',maxSupportedTransactionVersion:2,commitment:'finalized'}]})});
@@ -30,7 +31,7 @@ for(const r of rows){
  const cfg={...decompileTransactionConfig(m.configMask,m.configValues),priorityFeeLamports:fee};
  compare({...m,configMask:base.getTransactionConfigMask(cfg),configValues:base.getTransactionConfigValues(cfg)});
  }
- console.log('RECEIPT',r.label,r.slot,wire.length,m.configMask,delta);
+ console.log('RECEIPT',r.label,r.slot,wire.length,m.configMask,delta,String(decompileTransactionConfig(m.configMask,m.configValues).priorityFeeLamports));
 }
 console.log('PASS',rows.length,'observed',rows.length*3,'synthetic controls');
 }
